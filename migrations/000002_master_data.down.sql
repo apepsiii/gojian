@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS students;
+DROP TABLE IF EXISTS exam_sessions;
+DROP TABLE IF EXISTS exam_types;
+DROP TABLE IF EXISTS subjects;
+DROP TABLE IF EXISTS departments;
+DROP TABLE IF EXISTS levels;
+DROP TABLE IF EXISTS classes;

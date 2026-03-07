@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="CandyCBT — Portal Siswa">
+    <title>CandyCBT — Beranda Siswa</title>
+    <link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/niceselect/css/nice-select.css">
+    <link rel="stylesheet" href="../../assets/vendor/toastr/css/toastr.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-typography="poppins" data-theme-version="light" data-layout="vertical"
+      data-nav-headerbg="black" data-headerbg="color_1" data-sidebar-style="full"
+      data-sidebar-position="fixed" data-header-position="fixed" data-container="wide">
+
+    <!-- Preloader -->
+    <div id="preloader" class="bg-white dark:bg-[#242424] p-0 m-0 h-full fixed z-[99999] w-full flex items-center justify-center">
+        <div class="lds-ripple inline-block relative w-20 h-20">
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+
+    <div id="main-wrapper">
+
+        <!-- ========== NAV HEADER ========== -->
+        <div class="nav-header">
+            <a href="/student/dashboard.html" class="brand-logo">
+                <svg class="logo-abbr" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="var(--primary)"/>
+                    <path d="M26 14C24.4 12.4 22.3 11.5 20 11.5C15.3 11.5 11.5 15.3 11.5 20C11.5 24.7 15.3 28.5 20 28.5C22.3 28.5 24.4 27.6 26 26" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="20" cy="20" r="3" fill="white"/>
+                </svg>
+                <svg class="brand-title" width="110" height="26" viewBox="0 0 110 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="0" y="20" font-family="Poppins, sans-serif" font-size="18" font-weight="700" fill="white">CandyCBT</text>
+                </svg>
+            </a>
+            <div class="nav-control">
+                <div class="hamburger">
+                    <span class="line"></span>
+                    <span class="line"></span>
+                    <span class="line"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== HEADER ========== -->
+        <div class="header">
+            <div class="header-content">
+                <nav class="navbar navbar-expand">
+                    <div class="collapse navbar-collapse justify-content-between">
+                        <div class="header-left">
+                            <span class="text-[0.9375rem] font-semibold text-[#211c37] dark:text-white">Beranda</span>
+                        </div>
+                        <ul class="navbar-nav header-right flex flex-row h-full">
+                            <!-- Dark Mode -->
+                            <li class="nav-item d-flex align-items-center dz-theme-mode">
+                                <button id="theme-toggle" class="icon-box flex items-center justify-center h-9 w-9 rounded-full cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 7a5 5 0 100 10A5 5 0 0012 7z"/></svg>
+                                </button>
+                            </li>
+                            <!-- Profile Dropdown -->
+                            <li class="nav-item dropdown header-profile">
+                                <a class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <div class="header-info2 d-flex align-items-center">
+                                        <div class="d-flex align-items-center sidebar-info">
+                                            <div>
+                                                <span class="font-w500 text-[0.875rem]" id="user-name">Siswa</span>
+                                                <small class="text-end text-[0.7rem] font-w400 d-block text-body-color" id="user-role">Siswa</small>
+                                            </div>
+                                        </div>
+                                        <div class="header-media ms-2 bg-primary text-white flex items-center justify-center rounded-full w-9 h-9 font-semibold text-sm" id="user-avatar">S</div>
+                                    </div>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end">
+                                    <div class="card border-0 mb-0">
+                                        <div class="card-header py-3 px-5">
+                                            <span class="mb-0 font-w500 text-black text-[0.875rem]" id="user-name-dropdown">Siswa</span>
+                                        </div>
+                                        <div class="card-footer px-0 py-2">
+                                            <a href="javascript:void(0);" onclick="logout()" class="dropdown-item ai-icon flex items-center px-5 py-[0.6rem] text-[0.875rem] font-normal text-danger">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="mr-2" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                                Keluar
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <!-- ========== SIDEBAR ========== -->
+        <div class="deznav">
+            <div class="deznav-scroll">
+                <ul class="metismenu" id="menu">
+                    <li class="menu-title">MENU SISWA</li>
+
+                    <li class="mm-active">
+                        <a href="/student/dashboard.html">
+                            <div class="menu-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M2.5 8.5L11 2L19.5 8.5V19C19.5 19.2652 19.3946 19.5196 19.2071 19.7071C19.0196 19.8946 18.7652 20 18.5 20H3.5C3.23478 20 2.98043 19.8946 2.79289 19.7071C2.60536 19.5196 2.5 19.2652 2.5 19V8.5Z" stroke="#888888" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 20V11H13.5V20" stroke="#888888" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                            <span class="nav-text">Beranda</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/student/exams/index.html">
+                            <div class="menu-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 14l2 2 4-4" stroke="#888888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                            <span class="nav-text">Ujian Saya</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/student/results/index.html">
+                            <div class="menu-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M16 8L12 12L9 9L4 14M21 3L15 9M21 3H16M21 3V8" stroke="#888888" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                            <span class="nav-text">Hasil Ujian</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/student/materials/index.html">
+                            <div class="menu-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 19V6C4 4.89543 4.89543 4 6 4H18V19M4 19H18M4 19H2M18 19H20M8 9H14M8 12H14M8 15H11" stroke="#888888" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                            <span class="nav-text">Materi</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/student/assignments/index.html">
+                            <div class="menu-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M9 5H7C5.89543 5 5 5.89543 5 7V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V7C19 5.89543 18.1046 5 17 5H15M9 5C9 5.55228 9.44772 6 10 6H12C12.5523 6 13 5.55228 13 5M9 5C9 4.44772 9.44772 4 10 4H12C12.5523 4 13 4.44772 13 5M12 12H15M12 16H15M9 12H9.01M9 16H9.01" stroke="#888888" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                            <span class="nav-text">Tugas</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ========== CONTENT BODY ========== -->
+        <div class="content-body">
+
+            <!-- Page Title -->
+            <div class="page-titles dark:bg-[#242424] flex items-center justify-between relative border-b border-[#E6E6E6] dark:border-[#444444] flex-wrap z-[1] py-[0.6rem] sm:px-[1.95rem] px-[1.55rem] bg-white">
+                <ol class="text-[13px] flex items-center flex-wrap bg-transparent">
+                    <li><h5 class="sm:text-[17px] text-[15px] mr-8">Beranda</h5></li>
+                    <li><span class="text-primary font-medium">Beranda Siswa</span></li>
+                </ol>
+            </div>
+
+            <div class="container-fluid pt-6 px-6">
+
+                <!-- ===== WELCOME BANNER ===== -->
+                <div class="row mb-6">
+                    <div class="w-full px-3">
+                        <div class="card overflow-hidden" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark, #5b31d1) 100%);">
+                            <div class="card-body px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+                                <div class="text-white">
+                                    <h4 class="text-white font-semibold mb-1" id="welcome-name">Selamat datang, Siswa!</h4>
+                                    <p class="text-white/80 text-sm mb-0" id="welcome-class">Kelas –</p>
+                                    <p class="text-white/70 text-xs mt-1" id="welcome-date"></p>
+                                </div>
+                                <div class="hidden sm:flex items-center gap-6 text-white text-center">
+                                    <div>
+                                        <div class="text-2xl font-bold" id="stat-my-exams">—</div>
+                                        <div class="text-xs text-white/70">Ujian Tersedia</div>
+                                    </div>
+                                    <div class="w-px h-10 bg-white/30"></div>
+                                    <div>
+                                        <div class="text-2xl font-bold" id="stat-my-results">—</div>
+                                        <div class="text-xs text-white/70">Nilai Tersimpan</div>
+                                    </div>
+                                    <div class="w-px h-10 bg-white/30"></div>
+                                    <div>
+                                        <div class="text-2xl font-bold" id="stat-my-avg">—</div>
+                                        <div class="text-xs text-white/70">Rata-rata Nilai</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== UJIAN AKTIF / MENDATANG ===== -->
+                <div class="row mb-6">
+                    <div class="w-full px-3">
+                        <div class="card overflow-hidden">
+                            <div class="card-header flex justify-between items-center sm:pt-5 pt-4 sm:px-5 px-4 border-b border-[#E6E6E6] dark:border-[#444444]">
+                                <h4 class="heading text-[1rem] font-semibold flex items-center gap-2">
+                                    <span class="inline-block w-2 h-2 rounded-full bg-warning animate-pulse"></span>
+                                    Ujian Aktif & Mendatang
+                                </h4>
+                                <a href="/student/exams/index.html" class="btn btn-primary btn-xs">Lihat Semua</a>
+                            </div>
+                            <div class="card-body py-4 px-5">
+
+                                <!-- Loading state -->
+                                <div id="active-exams-loading" class="text-center py-6 text-body-color">
+                                    <i class="la la-spinner la-spin text-2xl"></i>
+                                    <p class="text-sm mt-1">Memuat ujian...</p>
+                                </div>
+
+                                <!-- Empty state -->
+                                <div id="active-exams-empty" class="hidden text-center py-8 text-body-color">
+                                    <svg class="mx-auto mb-3 text-gray-300" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                    <p class="text-sm font-medium">Tidak ada ujian aktif saat ini</p>
+                                    <p class="text-xs text-body-color mt-1">Ujian akan muncul di sini saat guru mengaktifkan ujian untuk kelasmu</p>
+                                </div>
+
+                                <!-- Exam cards grid -->
+                                <div id="active-exams-grid" class="hidden sm:grid-cols-2 lg:grid-cols-3 gap-4" style="display:none;"></div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== NILAI TERAKHIR + MATERI TERBARU ===== -->
+                <div class="row mb-6">
+
+                    <!-- Tabel: Nilai Terakhir -->
+                    <div class="lg:w-1/2 w-full px-3 mb-4">
+                        <div class="card overflow-hidden">
+                            <div class="card-header flex justify-between items-center sm:pt-5 pt-4 sm:px-5 px-4 border-b border-[#E6E6E6] dark:border-[#444444]">
+                                <h4 class="heading text-[1rem] font-semibold">Nilai Terakhir</h4>
+                                <a href="/student/results/index.html" class="btn btn-primary btn-xs">Lihat Semua</a>
+                            </div>
+                            <div class="card-body px-0 py-0">
+                                <div class="table-responsive">
+                                    <table class="table table-responsive-lg mb-0 text-[0.8125rem]">
+                                        <thead>
+                                            <tr class="bg-[#F9F9F9] dark:bg-[#181818]">
+                                                <th class="px-5 py-3 font-semibold text-xs uppercase">Ujian</th>
+                                                <th class="px-5 py-3 font-semibold text-xs uppercase">Mapel</th>
+                                                <th class="px-5 py-3 font-semibold text-xs uppercase">Nilai</th>
+                                                <th class="px-5 py-3 font-semibold text-xs uppercase">Tanggal</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="table-my-results">
+                                            <tr>
+                                                <td colspan="4" class="text-center py-6 text-body-color">
+                                                    <i class="la la-spinner la-spin mr-1"></i> Memuat...
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Materi Terbaru -->
+                    <div class="lg:w-1/2 w-full px-3 mb-4">
+                        <div class="card overflow-hidden">
+                            <div class="card-header flex justify-between items-center sm:pt-5 pt-4 sm:px-5 px-4 border-b border-[#E6E6E6] dark:border-[#444444]">
+                                <h4 class="heading text-[1rem] font-semibold">Materi Terbaru</h4>
+                                <a href="/student/materials/index.html" class="btn btn-primary btn-xs">Lihat Semua</a>
+                            </div>
+                            <div class="card-body py-3 px-4">
+
+                                <!-- Loading -->
+                                <div id="materials-loading" class="text-center py-5 text-body-color">
+                                    <i class="la la-spinner la-spin text-xl"></i>
+                                </div>
+
+                                <!-- Empty -->
+                                <div id="materials-empty" class="hidden text-center py-6 text-body-color">
+                                    <i class="la la-book-open text-4xl text-gray-300 block mb-2"></i>
+                                    <p class="text-sm">Belum ada materi tersedia</p>
+                                </div>
+
+                                <!-- List -->
+                                <ul id="materials-list" class="hidden divide-y divide-[#E6E6E6] dark:divide-[#444444]"></ul>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- end row -->
+
+            </div><!-- end container -->
+        </div><!-- end content-body -->
+    </div><!-- end main-wrapper -->
+
+    <!-- ========== SCRIPTS ========== -->
+    <script src="../../assets/vendor/global/global.min.js"></script>
+    <script src="../../assets/vendor/niceselect/js/jquery.nice-select.js"></script>
+    <script src="../../assets/vendor/sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="../../assets/vendor/toastr/js/toastr.min.js"></script>
+    <script src="../../assets/js/deznav-init.js"></script>
+    <script src="../../assets/js/custom.js"></script>
+    <script src="../../assets/js/app/api.js"></script>
+    <script src="../../assets/js/app/auth.js"></script>
+    <script src="../../assets/js/app/utils.js"></script>
+
+    <!-- Student Dashboard Script -->
+    <script>
+    (function () {
+        'use strict';
+
+        // ─── AUTH GUARD ───────────────────────────────────────────────────────────
+        checkAuth(['student']);
+        renderUserInfo();
+
+        // ─── INIT ─────────────────────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', function () {
+            setWelcome();
+            loadActiveExams();
+            loadMyResults();
+            loadMaterials();
+        });
+
+        // ─── WELCOME BANNER ───────────────────────────────────────────────────────
+        function setWelcome() {
+            const user = getUser();
+            if (!user) return;
+
+            const name = user.name || user.username || 'Siswa';
+            const cls  = user.class_name || user.class || '';
+
+            const welcomeEl = document.getElementById('welcome-name');
+            const classEl   = document.getElementById('welcome-class');
+            const dateEl    = document.getElementById('welcome-date');
+            const avatarEl  = document.getElementById('user-avatar');
+
+            if (welcomeEl) welcomeEl.textContent = `Selamat datang, ${name}!`;
+            if (classEl && cls)   classEl.textContent = `Kelas ${cls}`;
+            if (dateEl)   dateEl.textContent   = new Date().toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+            if (avatarEl) avatarEl.textContent  = name.charAt(0).toUpperCase();
+
+            // Update header avatar & name
+            const headerName = document.getElementById('user-name');
+            const headerNameDD = document.getElementById('user-name-dropdown');
+            if (headerName) headerName.textContent = name;
+            if (headerNameDD) headerNameDD.textContent = name;
+        }
+
+        // ─── UJIAN AKTIF ──────────────────────────────────────────────────────────
+        async function loadActiveExams() {
+            const loading = document.getElementById('active-exams-loading');
+            const empty   = document.getElementById('active-exams-empty');
+            const grid    = document.getElementById('active-exams-grid');
+
+            try {
+                // GET /api/v1/me/exams/active — return JSON langsung via apiGet
+                const json = await apiGet('/me/exams/active');
+                const exams = json.data || json.exams || [];
+
+                // Update stat badge
+                setElText('stat-my-exams', exams.length);
+
+                if (loading) loading.classList.add('hidden');
+
+                if (exams.length === 0) {
+                    if (empty) empty.classList.remove('hidden');
+                    return;
+                }
+
+                if (grid) {
+                    grid.style.display = 'grid';
+                    grid.classList.remove('hidden');
+                    grid.innerHTML = exams.map(e => renderExamCard(e)).join('');
+                }
+
+            } catch (err) {
+                console.warn('Active exams failed:', err);
+                if (loading) loading.classList.add('hidden');
+                if (empty) {
+                    empty.classList.remove('hidden');
+                    const p = empty.querySelector('p.text-sm');
+                    if (p) p.textContent = 'Gagal memuat ujian';
+                }
+            }
+        }
+
+        function renderExamCard(exam) {
+            const name    = escapeHtml(exam.name || exam.title || '–');
+            const subject = escapeHtml(exam.subject_name || exam.subject || '–');
+            const duration = exam.duration ? `${exam.duration} menit` : '–';
+            const totalQ  = exam.question_count || exam.total_questions || '–';
+            const token   = exam.token ? `<span class="inline-block bg-primary/10 text-primary font-mono font-bold text-sm px-3 py-1 rounded-lg tracking-widest">${escapeHtml(exam.token)}</span>` : '';
+
+            const attempted = exam.attempt_status; // null/undefined = belum, 'in_progress' = lanjut, 'submitted' = selesai
+            let actionBtn = '';
+            if (!attempted || attempted === 'not_started') {
+                actionBtn = `<a href="/student/exams/start.html?id=${exam.id}" class="btn btn-primary btn-sm w-full mt-3">Mulai Ujian</a>`;
+            } else if (attempted === 'in_progress') {
+                actionBtn = `<a href="/student/exams/take.html?id=${exam.id}" class="btn btn-warning btn-sm w-full mt-3">Lanjutkan Ujian</a>`;
+            } else {
+                actionBtn = `<a href="/student/exams/result.html?id=${exam.id}" class="btn btn-success btn-sm w-full mt-3 cursor-not-allowed opacity-70" onclick="return false;">Sudah Dikerjakan</a>`;
+            }
+
+            return `
+            <div class="border border-[#E6E6E6] dark:border-[#444444] rounded-xl p-4 bg-white dark:bg-[#1b1b1b] hover:shadow-md transition-shadow">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex-1 min-w-0 pr-2">
+                        <h6 class="font-semibold text-sm truncate">${name}</h6>
+                        <p class="text-xs text-body-color mt-0.5">${subject}</p>
+                    </div>
+                    <span class="badge badge-warning badge-sm shrink-0">Aktif</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mb-3 text-xs text-body-color">
+                    <div class="flex items-center gap-1">
+                        <i class="la la-clock text-base"></i>
+                        <span>${duration}</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <i class="la la-question-circle text-base"></i>
+                        <span>${totalQ} soal</span>
+                    </div>
+                </div>
+                ${token ? `<div class="text-center mb-2"><span class="text-xs text-body-color block mb-1">Token Ujian</span>${token}</div>` : ''}
+                ${actionBtn}
+            </div>`;
+        }
+
+        // ─── HASIL UJIAN ──────────────────────────────────────────────────────────
+        async function loadMyResults() {
+            const tbody = document.getElementById('table-my-results');
+            try {
+                // GET /api/v1/me/exams/:examId/result — tidak ada global, pakai hasil dari active exams
+                // Endpoint terdekat: /me/exams/:examId/result — tapi perlu examId
+                // Gunakan audit log atau hasil per ujian — sementara placeholder
+                const json = await apiGet('/me/exams/active'); // re-use untuk hitung stats saja
+                const exams = json.data || json.exams || [];
+                const results = []; // Tidak ada endpoint global me/results
+
+                // Update stat
+                setElText('stat-my-results', results.length);
+                // Update avg
+                if (results.length > 0) {
+                    const scores = results.filter(r => r.score != null).map(r => r.score);
+                    if (scores.length > 0) {
+                        const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+                        setElText('stat-my-avg', avg.toFixed(0));
+                    }
+                }
+
+                if (!tbody) return;
+                if (results.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-body-color text-sm">Belum ada nilai</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = results.map(r => {
+                    const examName = escapeHtml(r.exam_name || r.exam?.name || '–');
+                    const subject  = escapeHtml(r.subject_name || r.exam?.subject || '–');
+                    const score    = r.score != null ? r.score.toFixed(0) : '–';
+                    const scoreClass = r.score != null ? scoreColor(r.score) : 'text-body-color';
+                    const date = r.submitted_at ? new Date(r.submitted_at).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' }) : '–';
+                    return `
+                    <tr class="hover:bg-[#F9F9F9] dark:hover:bg-[#1b1b1b]">
+                        <td class="px-5 py-3">
+                            <a href="/student/results/detail.html?id=${r.id}" class="text-primary hover:underline text-xs">${examName}</a>
+                        </td>
+                        <td class="px-5 py-3 text-xs text-body-color">${subject}</td>
+                        <td class="px-5 py-3"><span class="font-bold ${scoreClass}">${score}</span></td>
+                        <td class="px-5 py-3 text-xs text-body-color">${date}</td>
+                    </tr>`;
+                }).join('');
+
+            } catch (err) {
+                console.warn('My results failed:', err);
+                if (tbody) tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger text-xs"><i class="la la-exclamation-circle mr-1"></i>Gagal memuat nilai</td></tr>`;
+            }
+        }
+
+        // ─── MATERI TERBARU ───────────────────────────────────────────────────────
+        async function loadMaterials() {
+            const loading = document.getElementById('materials-loading');
+            const empty   = document.getElementById('materials-empty');
+            const list    = document.getElementById('materials-list');
+
+            try {
+                // GET /api/v1/me/materials
+                const json = await apiGet('/me/materials');
+                const materials = json.data || json.materials || [];
+
+                if (loading) loading.classList.add('hidden');
+
+                if (materials.length === 0) {
+                    if (empty) empty.classList.remove('hidden');
+                    return;
+                }
+
+                if (list) {
+                    list.classList.remove('hidden');
+                    list.innerHTML = materials.map(m => {
+                        const title   = escapeHtml(m.title || m.name || '–');
+                        const subject = escapeHtml(m.subject_name || m.subject || '–');
+                        const type    = materialTypeIcon(m.type);
+                        const date    = m.created_at ? new Date(m.created_at).toLocaleDateString('id-ID', { day:'2-digit', month:'short' }) : '';
+                        return `
+                        <li class="py-3">
+                            <a href="/student/materials/detail.html?id=${m.id}" class="flex items-center gap-3 hover:text-primary group">
+                                <div class="flex-shrink-0 w-9 h-9 rounded-lg bg-primary-light flex items-center justify-center text-primary text-lg">
+                                    ${type}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium truncate group-hover:text-primary">${title}</p>
+                                    <p class="text-xs text-body-color mt-0.5">${subject}${date ? ` · ${date}` : ''}</p>
+                                </div>
+                                <i class="la la-angle-right text-body-color text-sm flex-shrink-0"></i>
+                            </a>
+                        </li>`;
+                    }).join('');
+                }
+
+            } catch (err) {
+                console.warn('Materials failed:', err);
+                if (loading) loading.classList.add('hidden');
+                if (empty) {
+                    empty.classList.remove('hidden');
+                    const p = empty.querySelector('p');
+                    if (p) p.textContent = 'Gagal memuat materi';
+                }
+            }
+        }
+
+        // ─── HELPERS ──────────────────────────────────────────────────────────────
+        function setElText(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(String(str)));
+            return div.innerHTML;
+        }
+
+        function scoreColor(score) {
+            if (score >= 75) return 'text-success';
+            if (score >= 60) return 'text-warning';
+            return 'text-danger';
+        }
+
+        function materialTypeIcon(type) {
+            const icons = {
+                pdf:   '<i class="la la-file-pdf"></i>',
+                video: '<i class="la la-video"></i>',
+                link:  '<i class="la la-link"></i>',
+                doc:   '<i class="la la-file-word"></i>',
+                ppt:   '<i class="la la-file-powerpoint"></i>',
+            };
+            return icons[type] || '<i class="la la-file-alt"></i>';
+        }
+
+    })();
+    </script>
+</body>
+</html>

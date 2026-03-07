@@ -1,0 +1,40 @@
+CREATE TABLE IF NOT EXISTS assignments (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    subject_id BIGINT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NULL,
+    due_at TIMESTAMP NULL,
+    attachment_id BIGINT NULL,
+    created_by BIGINT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_assignments_subject_id (subject_id),
+    KEY idx_assignments_created_by (created_by),
+    KEY idx_assignments_due_at (due_at),
+    CONSTRAINT fk_assignments_subject FOREIGN KEY (subject_id) REFERENCES subjects (id),
+    CONSTRAINT fk_assignments_attachment FOREIGN KEY (attachment_id) REFERENCES attachments (id),
+    CONSTRAINT fk_assignments_created_by FOREIGN KEY (created_by) REFERENCES users (id)
+);
+
+CREATE TABLE IF NOT EXISTS assignment_submissions (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    assignment_id BIGINT NOT NULL,
+    student_id BIGINT NOT NULL,
+    content TEXT NULL,
+    attachment_id BIGINT NULL,
+    score DECIMAL(5,2) NULL,
+    graded_by BIGINT NULL,
+    graded_at TIMESTAMP NULL,
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_assignment_submissions_student (assignment_id, student_id),
+    KEY idx_assignment_submissions_assignment_id (assignment_id),
+    KEY idx_assignment_submissions_student_id (student_id),
+    CONSTRAINT fk_assignment_submissions_assignment FOREIGN KEY (assignment_id) REFERENCES assignments (id),
+    CONSTRAINT fk_assignment_submissions_student FOREIGN KEY (student_id) REFERENCES students (id),
+    CONSTRAINT fk_assignment_submissions_attachment FOREIGN KEY (attachment_id) REFERENCES attachments (id),
+    CONSTRAINT fk_assignment_submissions_graded_by FOREIGN KEY (graded_by) REFERENCES users (id)
+);

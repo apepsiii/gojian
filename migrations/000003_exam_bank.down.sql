@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS questions;
+DROP TABLE IF EXISTS exam_banks;
+DROP TABLE IF EXISTS attachments;

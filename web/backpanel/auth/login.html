@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>CandyCBT — Login Admin</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" type="image/png" href="../../assets/images/favicon.png">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Nice Select -->
+    <link href="../../assets/vendor/niceselect/css/nice-select.css" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="../../assets/vendor/sweetalert2/dist/sweetalert2.min.css">
+
+    <!-- Style CSS -->
+    <link href="../../assets/css/style.css" rel="stylesheet">
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="h-[100vh] selection:text-white selection:bg-primary"
+      data-typography="poppins"
+      data-theme-version="light"
+      data-layout="vertical"
+      data-nav-headerbg="black"
+      data-headerbg="color_1">
+
+    <div class="authincation min-h-[100vh] h-full flex">
+        <div class="container-fluid h-full pt-0 w-full px-[12.5px]">
+            <div class="row h-full">
+
+                <!-- Panel Kiri: Form Login -->
+                <div class="lg:w-1/2 w-full mx-auto self-center">
+                    <div class="login-form mx-auto max-w-[500px] lg:px-[50px] lg:py-0 sm:p-[25px] p-[14px]">
+
+                        <!-- Logo mobile (tampil di < lg) -->
+                        <div class="text-center mb-6 lg:hidden">
+                            <a href="#">
+                                <svg width="48" height="48" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="20" cy="20" r="18" fill="var(--primary)"/>
+                                    <path d="M26 14C24.4 12.4 22.3 11.5 20 11.5C15.3 11.5 11.5 15.3 11.5 20C11.5 24.7 15.3 28.5 20 28.5C22.3 28.5 24.4 27.6 26 26" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                                    <circle cx="20" cy="20" r="3" fill="white"/>
+                                </svg>
+                            </a>
+                            <p class="mt-2 text-xs text-body-color">Sistem Computer-Based Testing</p>
+                        </div>
+
+                        <!-- Heading -->
+                        <div class="text-center mb-6">
+                            <h3 class="title mb-1 font-bold text-2xl">Selamat Datang</h3>
+                            <p class="text-body-color text-sm">Masuk ke panel administrasi CandyCBT</p>
+                        </div>
+
+                        <!-- Alert error -->
+                        <div id="login-error"
+                             class="hidden bg-danger-light border border-danger text-danger text-sm rounded-md px-4 py-3 mb-4 flex items-center gap-2">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span id="login-error-msg">Username atau password salah.</span>
+                        </div>
+
+                        <!-- Form Login -->
+                        <form id="form-login" autocomplete="off" novalidate>
+                            <!-- Username -->
+                            <div class="mb-5">
+                                <label class="mb-1 text-sm font-medium text-dark block" for="input-username">
+                                    Username
+                                </label>
+                                <input type="text"
+                                       id="input-username"
+                                       name="username"
+                                       autocomplete="username"
+                                       placeholder="Masukkan username"
+                                       class="form-control relative text-[13px] text-body-color h-[2.813rem] border border-b-color block rounded-md py-1.5 px-3 duration-500 focus:border-primary dark:hover:border-b-color outline-none w-full"
+                                       required>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="mb-5 relative">
+                                <label class="mb-1 text-sm font-medium text-dark block" for="input-password">
+                                    Password
+                                </label>
+                                <input type="password"
+                                       id="input-password"
+                                       name="password"
+                                       autocomplete="current-password"
+                                       placeholder="Masukkan password"
+                                       class="form-control relative text-[13px] h-[2.813rem] border border-b-color block rounded-md py-1.5 px-3 duration-500 focus:border-primary dark:hover:border-b-color outline-none w-full text-body-color pr-12"
+                                       required>
+                                <!-- Toggle show/hide password -->
+                                <span class="show-pass eye absolute right-4 bottom-[11px] text-body-color cursor-pointer select-none"
+                                      id="toggle-password" title="Tampilkan password">
+                                    <i class="fa fa-eye-slash" id="eye-icon"></i>
+                                </span>
+                            </div>
+
+                            <!-- Remember me -->
+                            <div class="flex justify-between items-center mb-6">
+                                <div class="leading-normal flex items-center gap-2">
+                                    <input type="checkbox"
+                                           id="remember-me"
+                                           class="form-check-input cursor-pointer">
+                                    <label class="text-sm text-body-color cursor-pointer" for="remember-me">
+                                        Ingat saya
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Submit -->
+                            <div class="mb-4">
+                                <button type="submit"
+                                        id="btn-login"
+                                        class="block w-full rounded font-medium text-[15px] leading-5 py-[0.719rem] px-[1.563rem] border border-primary text-white bg-primary hover:bg-hover-primary hover:border-hover-primary duration-300">
+                                    <span id="btn-login-text">Masuk</span>
+                                    <span id="btn-login-spinner" class="hidden">
+                                        <i class="fas fa-spinner fa-spin mr-1"></i> Memproses...
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Footer link -->
+                        <p class="text-center text-sm text-body-color mt-4">
+                            Untuk siswa?
+                            <a class="text-primary font-medium" href="/student/auth/login.html">Login sebagai Siswa</a>
+                        </p>
+
+                    </div>
+                </div>
+
+                <!-- Panel Kanan: Ilustrasi -->
+                <div class="lg:w-1/2 w-full hidden lg:block">
+                    <div class="pages-left h-full bg-white dark:bg-[#242424] flex flex-col">
+                        <!-- Branding -->
+                        <div class="login-content text-center lg:pt-[70px] lg:pl-[70px]">
+                            <div class="flex items-center justify-center gap-3 mb-4">
+                                <svg width="52" height="52" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="20" cy="20" r="18" fill="var(--primary)"/>
+                                    <path d="M26 14C24.4 12.4 22.3 11.5 20 11.5C15.3 11.5 11.5 15.3 11.5 20C11.5 24.7 15.3 28.5 20 28.5C22.3 28.5 24.4 27.6 26 26" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                                    <circle cx="20" cy="20" r="3" fill="white"/>
+                                </svg>
+                                <h2 class="text-2xl font-bold text-dark dark:text-white">CandyCBT</h2>
+                            </div>
+                            <p class="text-body-color xl:text-lg text-sm xl:leading-[1.6] mx-auto max-w-[420px]">
+                                Platform ujian berbasis komputer yang mudah, cepat, dan terpercaya untuk sekolah menengah kejuruan.
+                            </p>
+                        </div>
+                        <!-- Ilustrasi -->
+                        <div class="login-media text-center mt-auto pb-12">
+                            <img src="../../assets/images/login.png"
+                                 alt="Ilustrasi Login"
+                                 class="max-lg:w-[60%] w-[65%] inline-block">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../../assets/vendor/global/global.min.js"></script>
+    <script src="../../assets/vendor/niceselect/js/jquery.nice-select.js"></script>
+    <script src="../../assets/vendor/sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="../../assets/js/deznav-init.js"></script>
+    <script src="../../assets/js/custom.js"></script>
+
+    <!-- App modules -->
+    <script src="../../assets/js/app/api.js"></script>
+    <script src="../../assets/js/app/auth.js"></script>
+    <script src="../../assets/js/app/utils.js"></script>
+
+    <script>
+    (function () {
+        'use strict';
+
+        // Jika sudah login, redirect langsung
+        if (isLoggedIn()) {
+            const user = getUser();
+            if (user && (user.role === 'admin' || user.role === 'teacher')) {
+                window.location.replace('/backpanel/dashboard.html');
+            }
+        }
+
+        /* ---- Toggle password visibility ---- */
+        const toggleBtn = document.getElementById('toggle-password');
+        const passInput = document.getElementById('input-password');
+        const eyeIcon   = document.getElementById('eye-icon');
+
+        toggleBtn.addEventListener('click', function () {
+            const isHidden = passInput.type === 'password';
+            passInput.type = isHidden ? 'text' : 'password';
+            eyeIcon.className = isHidden ? 'fa fa-eye' : 'fa fa-eye-slash';
+        });
+
+        /* ---- Form submit ---- */
+        const form      = document.getElementById('form-login');
+        const btnText   = document.getElementById('btn-login-text');
+        const btnSpin   = document.getElementById('btn-login-spinner');
+        const btnLogin  = document.getElementById('btn-login');
+        const errBox    = document.getElementById('login-error');
+        const errMsg    = document.getElementById('login-error-msg');
+
+        function showError(msg) {
+            errMsg.textContent = msg;
+            errBox.classList.remove('hidden');
+        }
+
+        function hideError() {
+            errBox.classList.add('hidden');
+        }
+
+        function setLoading(state) {
+            btnLogin.disabled = state;
+            btnText.classList.toggle('hidden', state);
+            btnSpin.classList.toggle('hidden', !state);
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            hideError();
+
+            const username = document.getElementById('input-username').value.trim();
+            const password = document.getElementById('input-password').value;
+
+            if (!username) { showError('Username tidak boleh kosong.'); return; }
+            if (!password) { showError('Password tidak boleh kosong.'); return; }
+
+            setLoading(true);
+
+            try {
+                const result = await login(username, password);
+                // login() dari auth.js sudah simpan token & kembalikan redirectUrl
+                window.location.replace(result.redirectUrl);
+            } catch (err) {
+                const msg = err?.message || 'Login gagal. Periksa username dan password.';
+                // Pesan error dari API bisa berbeda, normalisasi
+                if (msg.toLowerCase().includes('invalid') || msg.toLowerCase().includes('wrong') || msg.toLowerCase().includes('credentials')) {
+                    showError('Username atau password salah.');
+                } else if (msg.toLowerCase().includes('locked') || msg.toLowerCase().includes('disabled')) {
+                    showError('Akun dinonaktifkan. Hubungi administrator.');
+                } else {
+                    showError(msg);
+                }
+                setLoading(false);
+            }
+        });
+
+        /* ---- Enter key shortcut ---- */
+        document.getElementById('input-username').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') document.getElementById('input-password').focus();
+        });
+
+    })();
+    </script>
+</body>
+</html>

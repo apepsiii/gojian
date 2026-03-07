@@ -1,0 +1,86 @@
+<!-- ========== HEADER PARTIAL — Portal Siswa ========== -->
+<!-- Top bar sederhana: dark mode, fullscreen, profile siswa -->
+<div class="header">
+    <div class="header-content">
+        <nav class="navbar navbar-expand">
+            <div class="navbar-collapse justify-between">
+
+                <!-- Kiri: kosong atau breadcrumb per halaman -->
+                <div class="header-left"></div>
+
+                <!-- Kanan -->
+                <ul class="navbar-nav header-right flex flex-row h-full">
+
+                    <!-- Dark Mode Toggle -->
+                    <li class="nav-item flex justify-center relative">
+                        <a class="nav-link relative p-[0.8375rem] text-lg leading-[1] block duration-500 dz-theme-mode" href="javascript:void(0);" title="Toggle Dark Mode">
+                            <svg id="icon-light" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                            </svg>
+                            <svg id="icon-dark" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                            </svg>
+                        </a>
+                    </li>
+
+                    <!-- Profile Siswa -->
+                    <li class="nav-item pl-4 flex justify-center relative">
+                        <div class="dropdown header-profile2">
+                            <a data-dz-dropdown="DzStudentProfileDropdown"
+                               class="dz-dropdown nav-link relative p-2 text-lg leading-[1] block duration-500"
+                               href="javascript:void(0);">
+                                <div class="header-info2 flex items-center">
+                                    <div class="header-media mr-[7px] h-[1.875rem] w-[1.875rem] bg-primary-light rounded-full flex items-center justify-center text-primary text-xs font-bold">
+                                        <span id="user-avatar">SS</span>
+                                    </div>
+                                    <div class="header-info text-white max-sm:hidden">
+                                        <h6 class="lg:text-[13px] text-xs mb-0.5 font-semibold text-white leading-[1]" id="user-name">Loading...</h6>
+                                        <p class="text-xs leading-[1] text-[#E1E1E1] mb-0" id="user-role">Siswa</p>
+                                    </div>
+                                </div>
+                            </a>
+                            <div id="DzStudentProfileDropdown"
+                                 class="dz-dropdown-menu bg-white dark:bg-[#242424] absolute rounded-es-md rounded-ee-md w-[200px] right-0 top-full z-[9] shadow-[0_0_3.125rem_0_rgba(82,63,105,0.15)] py-2 hidden">
+                                <div class="card border-0 mb-0">
+                                    <div class="card-header flex items-center bg-transparent py-2 px-4 border-b border-[#E6E6E6] dark:border-[#444444]">
+                                        <div class="w-9 h-9 bg-primary-light rounded-full flex items-center justify-center text-primary text-sm font-bold mr-2">
+                                            <span id="user-avatar-lg">SS</span>
+                                        </div>
+                                        <div>
+                                            <h6 class="text-sm mb-0 font-semibold" id="user-name-dropdown">—</h6>
+                                            <span class="text-xs text-body-color">Siswa</span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body py-1 px-0">
+                                        <a href="/student/profile.html" class="dropdown-item py-2 px-4 flex items-center text-[13px] text-body-color hover:bg-primary-light hover:text-primary">
+                                            <svg class="mr-2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                                            </svg>
+                                            Profil Saya
+                                        </a>
+                                    </div>
+                                    <div class="card-footer py-1 px-0 border-t border-[#E6E6E6] dark:border-[#444444]">
+                                        <a href="javascript:void(0);" onclick="logout()"
+                                           class="dropdown-item py-2 px-4 flex items-center text-[13px] text-danger hover:bg-danger-light">
+                                            <svg class="mr-2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff7979" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                                <polyline points="16 17 21 12 16 7"/>
+                                                <line x1="21" y1="12" x2="9" y2="12"/>
+                                            </svg>
+                                            Keluar
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+        </nav>
+    </div>
+</div>

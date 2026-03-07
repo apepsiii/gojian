@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS exam_tokens;
+DROP TABLE IF EXISTS exams;

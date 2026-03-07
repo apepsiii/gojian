@@ -1,0 +1,48 @@
+<!-- ========== FOOTER PARTIAL — CandyCBT Backpanel ========== -->
+<!-- Script bundle: urutan WAJIB dipertahankan untuk deznav/metismenu bekerja -->
+
+<!-- 1. Global bundle: jQuery + Bootstrap + MetisMenu + PerfectScrollbar -->
+<script src="../../assets/vendor/global/global.min.js"></script>
+
+<!-- 2. Nice Select -->
+<script src="../../assets/vendor/niceselect/js/jquery.nice-select.js"></script>
+
+<!-- 3. DataTables -->
+<script src="../../assets/vendor/datatables/js/jquery.dataTables.min.js"></script>
+
+<!-- 4. Chart.js -->
+<script src="../../assets/vendor/chart.js/Chart.bundle.min.js"></script>
+
+<!-- 5. ApexCharts (opsional — hanya untuk halaman dengan grafik) -->
+<!-- <script src="../../assets/vendor/apexchart/apexcharts.min.js"></script> -->
+
+<!-- 6. SweetAlert2 -->
+<script src="../../assets/vendor/sweetalert2/dist/sweetalert2.min.js"></script>
+
+<!-- 7. Toastr -->
+<script src="../../assets/vendor/toastr/js/toastr.min.js"></script>
+
+<!-- 8. Tagify (opsional) -->
+<!-- <script src="../../assets/vendor/tagify/tagify.min.js"></script> -->
+
+<!-- 9. Sidebar / deznav init (harus setelah global.min.js) -->
+<script src="../../assets/js/deznav-init.js"></script>
+
+<!-- 10. Custom template JS -->
+<script src="../../assets/js/custom.js"></script>
+
+<!-- ===== App Modules CandyCBT ===== -->
+<script src="../../assets/js/app/api.js"></script>
+<script src="../../assets/js/app/auth.js"></script>
+<script src="../../assets/js/app/utils.js"></script>
+<script src="../../assets/js/app/datatables.js"></script>
+
+<!-- ===== Inisialisasi per halaman ===== -->
+<!-- 
+    Setiap halaman harus include script-nya sendiri di bawah footer ini, misalnya:
+    <script src="../../assets/js/pages/dashboard.js"></script>
+    
+    Dan di dalam script tersebut, panggil checkAuth / requireStaff di awal:
+    requireStaff();
+    renderUserInfo();
+-->

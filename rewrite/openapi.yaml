@@ -1,0 +1,3762 @@
+openapi: "3.0.3"
+
+info:
+  title: CandyCBT API
+  description: |
+    Backend API untuk sistem Computer-Based Test (CBT) CandyCBT.
+    Dibangun dengan Go + Echo + MySQL.
+
+    ## Autentikasi
+    Semua endpoint protected menggunakan **JWT Bearer token** (HS256).
+    Token diperoleh dari `POST /auth/login` dan dikirim via header:
+    ```
+    Authorization: Bearer <access_token>
+    ```
+
+    ## Role
+    | Role | Akses |
+    |---|---|
+    | `admin` | Semua endpoint `/admin/*` |
+    | `student` | Endpoint `/me/*` |
+    | `teacher` | Diperlakukan sama dengan `admin` saat ini |
+    | `proctor` | Diperlakukan sama dengan `admin` saat ini |
+
+    ## Response Envelope
+    Semua response menggunakan envelope standar:
+    ```json
+    { "status": "ok", "message": "ok", "data": {}, "meta": null }
+    ```
+    Error:
+    ```json
+    { "status": "error", "message": "...", "errors": [] }
+    ```
+  version: "1.0.0"
+  contact:
+    name: Tim Backend CandyCBT
+
+servers:
+  - url: /api/v1
+    description: API v1
+
+tags:
+  - name: Health
+    description: Status server
+  - name: Auth
+    description: Login, logout, refresh, dan profil pengguna
+  - name: Runtime Exam
+    description: Endpoint siswa untuk mengerjakan ujian
+  - name: Results
+    description: Hasil ujian
+  - name: Exam Management
+    description: CRUD dan manajemen ujian (admin)
+  - name: Exam Banks
+    description: Bank soal (admin)
+  - name: Questions
+    description: Soal dalam bank soal (admin)
+  - name: Materials
+    description: Materi pembelajaran
+  - name: Assignments
+    description: Tugas
+  - name: Users
+    description: Manajemen pengguna (admin)
+  - name: Students
+    description: Manajemen siswa (admin)
+  - name: Master Data
+    description: Data referensi — kelas, level, jurusan, mapel, jenis ujian, sesi ujian
+  - name: Audit Logs
+    description: Log aktivitas sistem (admin)
+  - name: Upload
+    description: Upload file (admin)
+
+# ──────────────────────────────────────────────
+# SECURITY SCHEMES
+# ──────────────────────────────────────────────
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  # ────────────────────────────────────────────
+  # REUSABLE SCHEMAS
+  # ────────────────────────────────────────────
+  schemas:
+
+    # --- Common ---
+    SuccessEnvelope:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        message:
+          type: string
+          example: ok
+        data:
+          description: Payload utama response
+        meta:
+          nullable: true
+          description: Pagination atau metadata tambahan
+
+    ErrorEnvelope:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: validation error
+        errors:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/ValidationError"
+        request_id:
+          type: string
+          example: "01HXXXXXXXXXXXXXXX"
+
+    ValidationError:
+      type: object
+      properties:
+        field:
+          type: string
+          example: username
+        message:
+          type: string
+          example: username is required
+
+    # --- Auth ---
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          format: password
+          example: "secret123"
+
+    RefreshRequest:
+      type: object
+      required: [access_token]
+      properties:
+        access_token:
+          type: string
+          description: Access token yang masih valid (belum expired)
+
+    AuthResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        user:
+          $ref: "#/components/schemas/AuthUser"
+
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        display_name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher, student, proctor]
+
+    MeResponse:
+      allOf:
+        - $ref: "#/components/schemas/AuthUser"
+        - type: object
+          properties:
+            is_active:
+              type: boolean
+
+    # --- Exam ---
+    Exam:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        exam_bank_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        exam_type_id:
+          type: integer
+          format: int64
+        session_id:
+          type: integer
+          format: int64
+        duration_minutes:
+          type: integer
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        token_required:
+          type: boolean
+        show_result:
+          type: boolean
+        status:
+          type: string
+          enum: [draft, scheduled, active, inactive]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        token:
+          $ref: "#/components/schemas/ExamToken"
+          nullable: true
+
+    ExamToken:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        exam_id:
+          type: integer
+          format: int64
+        token_value:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateExamInput:
+      type: object
+      required: [title, start_at, end_at]
+      properties:
+        exam_bank_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        exam_type_id:
+          type: integer
+          format: int64
+        session_id:
+          type: integer
+          format: int64
+        duration_minutes:
+          type: integer
+          example: 90
+        start_at:
+          type: string
+          description: RFC3339 datetime string
+          example: "2026-04-01T08:00:00Z"
+        end_at:
+          type: string
+          description: RFC3339 datetime string
+          example: "2026-04-01T10:00:00Z"
+        token_required:
+          type: boolean
+        show_result:
+          type: boolean
+
+    # --- Exam Bank ---
+    ExamBank:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        subject_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        created_by:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateExamBankInput:
+      type: object
+      required: [subject_id, title]
+      properties:
+        subject_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+
+    # --- Question ---
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        exam_bank_id:
+          type: integer
+          format: int64
+        question_type:
+          type: string
+          enum: [multiple_choice, essay]
+        prompt:
+          type: string
+        option_a:
+          type: string
+        option_b:
+          type: string
+        option_c:
+          type: string
+        option_d:
+          type: string
+        option_e:
+          type: string
+        correct_answer:
+          type: string
+          description: Diisi hanya untuk `multiple_choice`
+        weight:
+          type: number
+          format: double
+        attachment_id:
+          type: integer
+          format: int64
+          nullable: true
+        randomize_options:
+          type: boolean
+        explanation:
+          type: string
+        attachment:
+          $ref: "#/components/schemas/Attachment"
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateQuestionInput:
+      type: object
+      required: [question_type, prompt]
+      properties:
+        question_type:
+          type: string
+          enum: [multiple_choice, essay]
+        prompt:
+          type: string
+        option_a:
+          type: string
+        option_b:
+          type: string
+        option_c:
+          type: string
+        option_d:
+          type: string
+        option_e:
+          type: string
+        correct_answer:
+          type: string
+        weight:
+          type: number
+          format: double
+          default: 1.0
+        attachment_id:
+          type: integer
+          format: int64
+          nullable: true
+        randomize_options:
+          type: boolean
+          default: false
+        explanation:
+          type: string
+
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        storage_driver:
+          type: string
+        original_name:
+          type: string
+        stored_name:
+          type: string
+        mime_type:
+          type: string
+        size_bytes:
+          type: integer
+          format: int64
+        path:
+          type: string
+        visibility:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    # --- Runtime Exam ---
+    ActiveExam:
+      type: object
+      properties:
+        exam_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+        token_required:
+          type: boolean
+        status:
+          type: string
+
+    Attempt:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        exam_id:
+          type: integer
+          format: int64
+        student_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [in_progress, submitted, finalized]
+        started_at:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        finalized_at:
+          type: string
+          format: date-time
+          nullable: true
+        question_snapshot:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttemptQuestion"
+        sync_status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AttemptQuestion:
+      type: object
+      properties:
+        question_id:
+          type: integer
+          format: int64
+        question_type:
+          type: string
+          enum: [multiple_choice, essay]
+        prompt:
+          type: string
+        option_a:
+          type: string
+        option_b:
+          type: string
+        option_c:
+          type: string
+        option_d:
+          type: string
+        option_e:
+          type: string
+        randomize_options:
+          type: boolean
+        option_order:
+          type: array
+          items:
+            type: string
+          description: Urutan kunci opsi setelah diacak (e.g. ["C","A","D","B"])
+          nullable: true
+        option_map:
+          type: object
+          additionalProperties:
+            type: string
+          description: Mapping posisi tampilan ke kunci opsi asli
+          nullable: true
+
+    Answer:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        exam_attempt_id:
+          type: integer
+          format: int64
+        question_id:
+          type: integer
+          format: int64
+        answer_text:
+          type: string
+        answer_option:
+          type: string
+        is_doubtful:
+          type: boolean
+        sync_status:
+          type: string
+        answered_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    SaveAnswerInput:
+      type: object
+      properties:
+        answer_text:
+          type: string
+          description: Diisi untuk soal esai
+        answer_option:
+          type: string
+          description: Diisi untuk soal pilihan ganda (A/B/C/D/E)
+
+    SyncRequest:
+      type: object
+      properties:
+        device_id:
+          type: string
+        attempt_id:
+          type: integer
+          format: int64
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyncAnswerItem"
+        submit_request:
+          type: boolean
+          description: Jika true, server akan memproses submit setelah sync
+
+    SyncAnswerItem:
+      type: object
+      properties:
+        question_id:
+          type: integer
+          format: int64
+        answer_text:
+          type: string
+        answer_option:
+          type: string
+        is_doubtful:
+          type: boolean
+        client_updated_at:
+          type: string
+          format: date-time
+
+    RecoveryState:
+      type: object
+      properties:
+        exam:
+          $ref: "#/components/schemas/ActiveExam"
+        attempt:
+          $ref: "#/components/schemas/Attempt"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttemptQuestion"
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Answer"
+        submit_status:
+          type: object
+          additionalProperties: true
+
+    SyncResult:
+      type: object
+      properties:
+        attempt_id:
+          type: integer
+          format: int64
+        sync_status:
+          type: string
+        answers:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        submit_status:
+          type: object
+          additionalProperties: true
+
+    ParticipantStatus:
+      type: object
+      properties:
+        student_id:
+          type: integer
+          format: int64
+        student_name:
+          type: string
+        student_number:
+          type: string
+        attempt_status:
+          type: string
+          enum: [in_progress, submitted, finalized]
+        answered_count:
+          type: integer
+        total_questions:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_activity_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    # --- Results ---
+    ScoreSummary:
+      type: object
+      properties:
+        exam_id:
+          type: integer
+          format: int64
+        attempt_id:
+          type: integer
+          format: int64
+        student_id:
+          type: integer
+          format: int64
+        objective_score:
+          type: number
+          format: double
+        essay_score:
+          type: number
+          format: double
+        final_score:
+          type: number
+          format: double
+        published:
+          type: boolean
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    EssayGradeInput:
+      type: object
+      required: [score]
+      properties:
+        score:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+
+    # --- Materials ---
+    Material:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        subject_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        content:
+          type: string
+        attachment_id:
+          type: integer
+          format: int64
+          nullable: true
+        created_by:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateMaterialInput:
+      type: object
+      required: [subject_id, title]
+      properties:
+        subject_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        content:
+          type: string
+        attachment_id:
+          type: integer
+          format: int64
+          nullable: true
+
+    # --- Assignments ---
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        subject_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        attachment_id:
+          type: integer
+          format: int64
+          nullable: true
+        created_by:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateAssignmentInput:
+      type: object
+      required: [subject_id, title]
+      properties:
+        subject_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        attachment_id:
+          type: integer
+          format: int64
+          nullable: true
+
+    AssignmentSubmission:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        assignment_id:
+          type: integer
+          format: int64
+        student_id:
+          type: integer
+          format: int64
+        content:
+          type: string
+        attachment_id:
+          type: integer
+          format: int64
+          nullable: true
+        score:
+          type: number
+          format: double
+          nullable: true
+        graded_by:
+          type: integer
+          format: int64
+          nullable: true
+        graded_at:
+          type: string
+          format: date-time
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    SubmitAssignmentInput:
+      type: object
+      properties:
+        content:
+          type: string
+        attachment_id:
+          type: integer
+          format: int64
+          nullable: true
+
+    GradeSubmissionInput:
+      type: object
+      required: [score]
+      properties:
+        score:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+
+    # --- Users ---
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        display_name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher, student, proctor]
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateUserInput:
+      type: object
+      required: [username, password, display_name, role]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+        display_name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher, student, proctor]
+        is_active:
+          type: boolean
+          default: true
+
+    UpdateUserInput:
+      type: object
+      required: [display_name, role]
+      properties:
+        display_name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher, student, proctor]
+        is_active:
+          type: boolean
+
+    # --- Students ---
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        student_number:
+          type: string
+        full_name:
+          type: string
+        class_id:
+          type: integer
+          format: int64
+        level_id:
+          type: integer
+          format: int64
+        department_id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateStudentInput:
+      type: object
+      required: [student_number, full_name, class_id, level_id, department_id, username, password]
+      properties:
+        student_number:
+          type: string
+        full_name:
+          type: string
+        class_id:
+          type: integer
+          format: int64
+        level_id:
+          type: integer
+          format: int64
+        department_id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+        is_active:
+          type: boolean
+          default: true
+
+    UpdateStudentInput:
+      type: object
+      required: [full_name, class_id, level_id, department_id]
+      properties:
+        full_name:
+          type: string
+        class_id:
+          type: integer
+          format: int64
+        level_id:
+          type: integer
+          format: int64
+        department_id:
+          type: integer
+          format: int64
+        is_active:
+          type: boolean
+
+    # --- Master Data (generic) ---
+    MasterDataRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateMasterDataInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    # --- Audit Log ---
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        actor_type:
+          type: string
+        actor_id:
+          type: integer
+          format: int64
+          nullable: true
+        event_name:
+          type: string
+          example: "user.created"
+        entity_type:
+          type: string
+          example: "user"
+        entity_id:
+          type: integer
+          format: int64
+          nullable: true
+        request_id:
+          type: string
+        payload:
+          type: string
+          description: JSON payload (string)
+        created_at:
+          type: string
+          format: date-time
+
+  # ────────────────────────────────────────────
+  # REUSABLE RESPONSES
+  # ────────────────────────────────────────────
+  responses:
+    Unauthorized:
+      description: Token tidak ada atau tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Forbidden:
+      description: Role tidak memiliki akses
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    NotFound:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    BadRequest:
+      description: Request tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    InternalError:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+
+  # ────────────────────────────────────────────
+  # REUSABLE PARAMETERS
+  # ────────────────────────────────────────────
+  parameters:
+    idParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    examIdParam:
+      name: examId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    questionIdParam:
+      name: questionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    studentIdParam:
+      name: studentId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+# ──────────────────────────────────────────────
+# PATHS
+# ──────────────────────────────────────────────
+paths:
+
+  # ── HEALTH ──────────────────────────────────
+  /health:
+    get:
+      tags: [Health]
+      summary: Status server dan database
+      operationId: getHealth
+      responses:
+        "200":
+          description: Server sehat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+
+  # ── AUTH ─────────────────────────────────────
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login dan dapatkan access token
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Kredensial tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: User tidak aktif
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Re-issue access token menggunakan token yang masih valid
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: Token baru berhasil diterbitkan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: User tidak aktif
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Profil pengguna yang sedang login
+      operationId: getMe
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Profil pengguna
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MeResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout (audit log only — token tidak diinvalidasi di server)
+      operationId: logout
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Logout berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── RUNTIME EXAM (Student) ───────────────────
+  /me/exams/active:
+    get:
+      tags: [Runtime Exam]
+      summary: Daftar ujian aktif yang bisa diikuti siswa
+      operationId: listActiveExams
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar ujian aktif
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ActiveExam"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /me/exams/{examId}/start:
+    post:
+      tags: [Runtime Exam]
+      summary: Mulai atau lanjutkan attempt ujian (idempotent)
+      operationId: startExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+      responses:
+        "200":
+          description: Attempt dibuat atau dilanjutkan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Attempt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /me/exams/{examId}/questions:
+    get:
+      tags: [Runtime Exam]
+      summary: Daftar nomor soal dan status jawaban
+      operationId: listExamQuestions
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+      responses:
+        "200":
+          description: Daftar soal attempt
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/AttemptQuestion"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /me/exams/{examId}/questions/{questionId}:
+    get:
+      tags: [Runtime Exam]
+      summary: Detail satu soal dari snapshot attempt
+      operationId: getExamQuestion
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+        - $ref: "#/components/parameters/questionIdParam"
+      responses:
+        "200":
+          description: Detail soal
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AttemptQuestion"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /me/exams/{examId}/questions/{questionId}/answer:
+    put:
+      tags: [Runtime Exam]
+      summary: Simpan jawaban soal (upsert, idempotent)
+      operationId: saveAnswer
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+        - $ref: "#/components/parameters/questionIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveAnswerInput"
+      responses:
+        "200":
+          description: Jawaban tersimpan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Answer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /me/exams/{examId}/questions/{questionId}/doubtful:
+    put:
+      tags: [Runtime Exam]
+      summary: Tandai soal sebagai ragu-ragu
+      operationId: markDoubtful
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+        - $ref: "#/components/parameters/questionIdParam"
+      responses:
+        "200":
+          description: Status ragu-ragu tersimpan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Answer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /me/exams/{examId}/submit:
+    post:
+      tags: [Runtime Exam]
+      summary: Submit final ujian (idempotent)
+      operationId: submitExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+      responses:
+        "200":
+          description: Ujian berhasil disubmit
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Attempt"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /me/exams/{examId}/recovery:
+    get:
+      tags: [Runtime Exam]
+      summary: Ambil state ujian untuk recovery (setelah crash/refresh)
+      operationId: recoveryState
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+      responses:
+        "200":
+          description: State recovery lengkap
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/RecoveryState"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /me/exams/{examId}/sync:
+    post:
+      tags: [Runtime Exam]
+      summary: Sinkronisasi batch jawaban dari client ke server
+      operationId: syncExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncRequest"
+      responses:
+        "200":
+          description: Sync berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/SyncResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /me/exams/{examId}/result:
+    get:
+      tags: [Results]
+      summary: Hasil ujian siswa (ditampilkan sesuai policy exam)
+      operationId: getMyResult
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+      responses:
+        "200":
+          description: Hasil ujian
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ScoreSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Hasil belum dipublikasikan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── MATERIALS (Student) ──────────────────────
+  /me/materials:
+    get:
+      tags: [Materials]
+      summary: Daftar materi untuk siswa
+      operationId: studentListMaterials
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: subject_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+          description: Filter berdasarkan mata pelajaran
+      responses:
+        "200":
+          description: Daftar materi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Material"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /me/materials/{id}:
+    get:
+      tags: [Materials]
+      summary: Detail materi untuk siswa
+      operationId: studentGetMaterial
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail materi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Material"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── ASSIGNMENTS (Student) ────────────────────
+  /me/assignments/{id}/submissions:
+    post:
+      tags: [Assignments]
+      summary: Submit tugas (upsert)
+      operationId: submitAssignment
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitAssignmentInput"
+      responses:
+        "200":
+          description: Tugas berhasil disubmit
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AssignmentSubmission"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── ADMIN: DASHBOARD ─────────────────────────
+  /admin/dashboard:
+    get:
+      tags: [Exam Management]
+      summary: Dashboard admin
+      operationId: getAdminDashboard
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  # ── ADMIN: EXAMS ─────────────────────────────
+  /admin/exams:
+    get:
+      tags: [Exam Management]
+      summary: Daftar semua ujian
+      operationId: listExams
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar ujian
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Exam"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Exam Management]
+      summary: Buat ujian baru
+      operationId: createExam
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamInput"
+      responses:
+        "201":
+          description: Ujian berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Exam"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/exams/{id}:
+    get:
+      tags: [Exam Management]
+      summary: Detail ujian
+      operationId: getExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail ujian
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Exam"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Exam Management]
+      summary: Update ujian
+      operationId: updateExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamInput"
+      responses:
+        "200":
+          description: Ujian berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Exam"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Exam Management]
+      summary: Hapus ujian
+      operationId: deleteExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Ujian berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/exams/{id}/activate:
+    post:
+      tags: [Exam Management]
+      summary: Aktifkan ujian
+      operationId: activateExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Ujian berhasil diaktifkan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Exam"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/exams/{id}/deactivate:
+    post:
+      tags: [Exam Management]
+      summary: Nonaktifkan ujian
+      operationId: deactivateExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Ujian berhasil dinonaktifkan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Exam"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/exams/{id}/token/refresh:
+    post:
+      tags: [Exam Management]
+      summary: Refresh token ujian
+      operationId: refreshExamToken
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Token ujian baru
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ExamToken"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/exams/{examId}/participants/status:
+    get:
+      tags: [Exam Management]
+      summary: Status peserta ujian (proctor view)
+      operationId: getParticipantStatuses
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/examIdParam"
+      responses:
+        "200":
+          description: Daftar status peserta
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ParticipantStatus"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/exams/{id}/score/{studentId}:
+    post:
+      tags: [Results]
+      summary: Hitung dan simpan skor ujian siswa
+      operationId: scoreExam
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+        - $ref: "#/components/parameters/studentIdParam"
+      responses:
+        "200":
+          description: Skor berhasil dihitung
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ScoreSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/exams/{id}/results:
+    get:
+      tags: [Results]
+      summary: Daftar hasil ujian semua siswa
+      operationId: listExamResults
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Daftar hasil ujian
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ScoreSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/exams/{id}/students/{studentId}/essay-grade:
+    put:
+      tags: [Results]
+      summary: Berikan nilai esai untuk siswa
+      operationId: gradeEssay
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+        - $ref: "#/components/parameters/studentIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EssayGradeInput"
+      responses:
+        "200":
+          description: Nilai esai berhasil disimpan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ScoreSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: Nilai di luar rentang 0–100
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # ── ADMIN: EXAM BANKS ────────────────────────
+  /admin/exam-banks:
+    get:
+      tags: [Exam Banks]
+      summary: Daftar bank soal
+      operationId: listExamBanks
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar bank soal
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ExamBank"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Exam Banks]
+      summary: Buat bank soal baru
+      operationId: createExamBank
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamBankInput"
+      responses:
+        "201":
+          description: Bank soal berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ExamBank"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/exam-banks/{id}:
+    get:
+      tags: [Exam Banks]
+      summary: Detail bank soal
+      operationId: getExamBank
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail bank soal
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ExamBank"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Exam Banks]
+      summary: Update bank soal
+      operationId: updateExamBank
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamBankInput"
+      responses:
+        "200":
+          description: Bank soal berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ExamBank"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Exam Banks]
+      summary: Hapus bank soal
+      operationId: deleteExamBank
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Bank soal berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── ADMIN: QUESTIONS ─────────────────────────
+  /admin/exam-banks/{id}/questions:
+    get:
+      tags: [Questions]
+      summary: Daftar soal dalam bank soal
+      operationId: listQuestions
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Daftar soal
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Question"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Questions]
+      summary: Buat soal baru dalam bank soal
+      operationId: createQuestion
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionInput"
+      responses:
+        "201":
+          description: Soal berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Question"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/questions/{id}:
+    get:
+      tags: [Questions]
+      summary: Detail soal
+      operationId: getQuestion
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail soal
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Question"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Questions]
+      summary: Update soal
+      operationId: updateQuestion
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionInput"
+      responses:
+        "200":
+          description: Soal berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Question"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Questions]
+      summary: Hapus soal
+      operationId: deleteQuestion
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Soal berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── ADMIN: MATERIALS ─────────────────────────
+  /admin/materials:
+    get:
+      tags: [Materials]
+      summary: Daftar materi (admin)
+      operationId: adminListMaterials
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar materi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Material"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Materials]
+      summary: Buat materi baru
+      operationId: createMaterial
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMaterialInput"
+      responses:
+        "201":
+          description: Materi berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Material"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/materials/{id}:
+    get:
+      tags: [Materials]
+      summary: Detail materi (admin)
+      operationId: adminGetMaterial
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail materi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Material"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Materials]
+      summary: Update materi
+      operationId: updateMaterial
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMaterialInput"
+      responses:
+        "200":
+          description: Materi berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Material"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Materials]
+      summary: Hapus materi
+      operationId: deleteMaterial
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Materi berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── ADMIN: ASSIGNMENTS ───────────────────────
+  /admin/assignments:
+    get:
+      tags: [Assignments]
+      summary: Daftar tugas (admin)
+      operationId: adminListAssignments
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: subject_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+          description: Filter berdasarkan mata pelajaran
+      responses:
+        "200":
+          description: Daftar tugas
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Assignment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Assignments]
+      summary: Buat tugas baru
+      operationId: createAssignment
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssignmentInput"
+      responses:
+        "201":
+          description: Tugas berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Assignment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/assignments/{id}:
+    get:
+      tags: [Assignments]
+      summary: Detail tugas (admin)
+      operationId: adminGetAssignment
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail tugas
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Assignment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Assignments]
+      summary: Update tugas
+      operationId: updateAssignment
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssignmentInput"
+      responses:
+        "200":
+          description: Tugas berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Assignment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Assignments]
+      summary: Hapus tugas
+      operationId: deleteAssignment
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Tugas berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/assignments/{id}/submissions:
+    get:
+      tags: [Assignments]
+      summary: Daftar submission tugas (admin)
+      operationId: listSubmissions
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Daftar submission
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/AssignmentSubmission"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/submissions/{id}/grade:
+    put:
+      tags: [Assignments]
+      summary: Nilai submission tugas
+      operationId: gradeSubmission
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeSubmissionInput"
+      responses:
+        "200":
+          description: Submission berhasil dinilai
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AssignmentSubmission"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── ADMIN: USERS ─────────────────────────────
+  /admin/users:
+    get:
+      tags: [Users]
+      summary: Daftar pengguna
+      operationId: listUsers
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar pengguna
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Users]
+      summary: Buat pengguna baru
+      operationId: createUser
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserInput"
+      responses:
+        "201":
+          description: Pengguna berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/users/{id}:
+    get:
+      tags: [Users]
+      summary: Detail pengguna
+      operationId: getUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail pengguna
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Users]
+      summary: Update pengguna
+      operationId: updateUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserInput"
+      responses:
+        "200":
+          description: Pengguna berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Users]
+      summary: Hapus pengguna
+      operationId: deleteUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Pengguna berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── ADMIN: STUDENTS ──────────────────────────
+  /admin/students:
+    get:
+      tags: [Students]
+      summary: Daftar siswa
+      operationId: listStudents
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar siswa
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Student"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Students]
+      summary: Buat siswa baru
+      operationId: createStudent
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentInput"
+      responses:
+        "201":
+          description: Siswa berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Student"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/students/{id}:
+    get:
+      tags: [Students]
+      summary: Detail siswa
+      operationId: getStudent
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail siswa
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Student"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Students]
+      summary: Update siswa
+      operationId: updateStudent
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStudentInput"
+      responses:
+        "200":
+          description: Siswa berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Student"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Students]
+      summary: Hapus siswa
+      operationId: deleteStudent
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Siswa berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── ADMIN: MASTER DATA ───────────────────────
+  # Classes
+  /admin/classes:
+    get:
+      tags: [Master Data]
+      summary: Daftar kelas
+      operationId: listClasses
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar kelas
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Master Data]
+      summary: Buat kelas baru
+      operationId: createClass
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "201":
+          description: Kelas berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/classes/{id}:
+    get:
+      tags: [Master Data]
+      summary: Detail kelas
+      operationId: getClass
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail kelas
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Master Data]
+      summary: Update kelas
+      operationId: updateClass
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "200":
+          description: Kelas berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Master Data]
+      summary: Hapus kelas
+      operationId: deleteClass
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Kelas berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # Levels, Departments, Subjects, Exam Types, Sessions — pola identik dengan Classes
+  /admin/levels:
+    get:
+      tags: [Master Data]
+      summary: Daftar level/tingkat
+      operationId: listLevels
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar level
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Master Data]
+      summary: Buat level baru
+      operationId: createLevel
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "201":
+          description: Level berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/levels/{id}:
+    get:
+      tags: [Master Data]
+      summary: Detail level
+      operationId: getLevel
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail level
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Master Data]
+      summary: Update level
+      operationId: updateLevel
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "200":
+          description: Level berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Master Data]
+      summary: Hapus level
+      operationId: deleteLevel
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Level berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/departments:
+    get:
+      tags: [Master Data]
+      summary: Daftar jurusan
+      operationId: listDepartments
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar jurusan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Master Data]
+      summary: Buat jurusan baru
+      operationId: createDepartment
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "201":
+          description: Jurusan berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/departments/{id}:
+    get:
+      tags: [Master Data]
+      summary: Detail jurusan
+      operationId: getDepartment
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail jurusan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Master Data]
+      summary: Update jurusan
+      operationId: updateDepartment
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "200":
+          description: Jurusan berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Master Data]
+      summary: Hapus jurusan
+      operationId: deleteDepartment
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Jurusan berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/subjects:
+    get:
+      tags: [Master Data]
+      summary: Daftar mata pelajaran
+      operationId: listSubjects
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar mata pelajaran
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Master Data]
+      summary: Buat mata pelajaran baru
+      operationId: createSubject
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "201":
+          description: Mata pelajaran berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/subjects/{id}:
+    get:
+      tags: [Master Data]
+      summary: Detail mata pelajaran
+      operationId: getSubject
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail mata pelajaran
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Master Data]
+      summary: Update mata pelajaran
+      operationId: updateSubject
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "200":
+          description: Mata pelajaran berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Master Data]
+      summary: Hapus mata pelajaran
+      operationId: deleteSubject
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Mata pelajaran berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/exam-types:
+    get:
+      tags: [Master Data]
+      summary: Daftar jenis ujian
+      operationId: listExamTypes
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar jenis ujian
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Master Data]
+      summary: Buat jenis ujian baru
+      operationId: createExamType
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "201":
+          description: Jenis ujian berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/exam-types/{id}:
+    get:
+      tags: [Master Data]
+      summary: Detail jenis ujian
+      operationId: getExamType
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail jenis ujian
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Master Data]
+      summary: Update jenis ujian
+      operationId: updateExamType
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "200":
+          description: Jenis ujian berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Master Data]
+      summary: Hapus jenis ujian
+      operationId: deleteExamType
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Jenis ujian berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/sessions:
+    get:
+      tags: [Master Data]
+      summary: Daftar sesi ujian
+      operationId: listSessions
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Daftar sesi ujian
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Master Data]
+      summary: Buat sesi ujian baru
+      operationId: createSession
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "201":
+          description: Sesi ujian berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/sessions/{id}:
+    get:
+      tags: [Master Data]
+      summary: Detail sesi ujian
+      operationId: getSession
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "200":
+          description: Detail sesi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Master Data]
+      summary: Update sesi ujian
+      operationId: updateSession
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMasterDataInput"
+      responses:
+        "200":
+          description: Sesi berhasil diupdate
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/MasterDataRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Master Data]
+      summary: Hapus sesi ujian
+      operationId: deleteSession
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/idParam"
+      responses:
+        "204":
+          description: Sesi berhasil dihapus
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  # ── ADMIN: AUDIT LOGS ────────────────────────
+  /admin/audit-logs:
+    get:
+      tags: [Audit Logs]
+      summary: Daftar log aktivitas sistem
+      operationId: listAuditLogs
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: event_name
+          in: query
+          schema:
+            type: string
+          description: Filter berdasarkan nama event (e.g. "user.created")
+        - name: entity_type
+          in: query
+          schema:
+            type: string
+          description: Filter berdasarkan tipe entitas (e.g. "user", "exam")
+        - name: actor_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+          description: Filter berdasarkan ID aktor
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 200
+          description: Jumlah maksimal data per halaman
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: Offset untuk paginasi
+      responses:
+        "200":
+          description: Daftar log aktivitas
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/AuditEntry"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  # ── ADMIN: UPLOAD ────────────────────────────
+  /admin/upload:
+    post:
+      tags: [Upload]
+      summary: Upload file (gambar, PDF, audio, video)
+      operationId: uploadFile
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: |
+                    File yang diupload. Batasan:
+                    - MIME yang diizinkan: image/jpeg, image/png, image/gif, image/webp, application/pdf, audio/mpeg, video/mp4
+                    - Extension yang diizinkan: .jpg, .jpeg, .png, .gif, .webp, .pdf, .mp3, .mp4
+                    - Ukuran maksimal: dikonfigurasi via server
+      responses:
+        "200":
+          description: File berhasil diupload
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          filename:
+                            type: string
+                            description: Nama file yang disimpan (safe filename)
+                          path:
+                            type: string
+                            description: Path file yang bisa diakses
+        "400":
+          description: File tidak valid (MIME, extension, ukuran, atau MIME↔extension mismatch)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"

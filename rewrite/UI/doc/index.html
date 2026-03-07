@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+	<!--Title-->
+	<title>W3CRM - Customer Relationship Management Tailwind CSS Admin Dashboard Template | DexignZone</title>
+
+	<!-- Meta -->
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="author" content="DexignZone">
+	<meta name="robots" content="index, follow">
+
+	<meta name="keywords"
+		content="W3CRM, sales Admin Dashboard, Tailwind CSS Template, Web Application, Customer Relationship, Responsive Design, User Experience, Customizable, Modern UI, Dashboard Template, Admin Panel, Tailwind CSS, HTML5, CSS3, JavaScript, Analytics, Products, Admin Template, UI Kit, CRM, Analytics, Responsive Dashboard, responsive admin dashboard, sales dashboard, ui kit, web app, Admin Dashboard, Template, Admin, CMS pages, Authentication, FrontEnd Integration, Web Application UI, Tailwind CSS Framework, User Interface Kit, Financial Dashboard, Customizable Template, Product Management, HTML5/CSS3, CRM Dashboard, Analytics Dashboard, Admin Dashboard UI, Mobile-Friendly Design, UI Components, Dashboard Widgets, Dashboard Framework, Data Visualization, User Experience (UX), Dashboard Widgets, Real-time Analytics, Cross-Browser Compatibility, Interactive Charts, Product Processing, Performance Optimization, Multi-Purpose Template, Efficient Admin Tools, Task Management, Modern Web Technologies, Product Tracking, Responsive Tables, Dashboard Widgets, Invoice Management, Access Control, Modular Design, Product History, Trend Analysis, User-Friendly Interface">
+
+	<meta name="description"
+		content="W3Crm offers a powerful Customer Relationship Management (CRM) Admin Dashboard, empowering businesses to streamline interactions, track leads, and enhance customer satisfaction. Manage contacts, automate tasks, and analyze data effortlessly with W3Crm's intuitive interface.">
+
+	<meta property="og:title" content="W3CRM - Customer Relationship Management Tailwind CSS Admin Dashboard Template | DexignZone">
+	<meta property="og:description"
+		content="W3Crm offers a powerful Customer Relationship Management (CRM) Admin Dashboard, empowering businesses to streamline interactions, track leads, and enhance customer satisfaction. Manage contacts, automate tasks, and analyze data effortlessly with W3Crm's intuitive interface.">
+	<meta property="og:image" content="https://w3crm.dexignzone.com/tailwind/social-image.png">
+
+	<meta name="format-detection" content="telephone=no">
+
+	<meta name="twitter:title" content="W3CRM - Customer Relationship Management Tailwind CSS Admin Dashboard Template | DexignZone">
+	<meta name="twitter:description"
+		content="W3Crm offers a powerful Customer Relationship Management (CRM) Admin Dashboard, empowering businesses to streamline interactions, track leads, and enhance customer satisfaction. Manage contacts, automate tasks, and analyze data effortlessly with W3Crm's intuitive interface.">
+	<meta name="twitter:image" content="https://w3crm.dexignzone.com/tailwind/social-image.png">
+	<meta name="twitter:card" content="summary_large_image">
+
+	<!-- MOBILE SPECIFIC -->
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<!-- Favicon icon -->
+	<link rel="shortcut icon" type="image/x-icon" href="images/favicon.png">
+
+	<!-- Tailwind CSS CDN -->
+	<link rel="stylesheet" href="plugins/bootstrap/bootstrap.min.css">
+	<link rel="stylesheet" href="plugins/jstree/dist/themes/default/style.min.css">
+	<link rel="stylesheet" href="plugins/perfect-scrollbar/perfect-scrollbar.css">
+	<link rel="stylesheet" href="plugins/font-awesome/css/all.min.css">
+	<link rel="stylesheet" href="css/styles.css">
+
+	<!-- Google Fonts -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+	
+</head>
+<body data-bs-spy="scroll" data-bs-target=".nav-bar" data-bs-offset="50">
+<div class="wrapper" id="tableofcontent">
+
+	<!-- Sidebar Holder -->
+	<nav id="nevbarleft">
+		<div class="side-nav">
+			<div class="sidebar-header">
+				<img src="images/logo.png" alt="logo" class="small-logo">
+				<img src="images/logo-text.png" alt="logo">
+			</div>
+			<div class="nav-bar deznav-scroll">
+				<ul class="list-unstyled components navbar-nav nav" id="download-button">
+					<li class="nav-item"><a class="nav-link" href="#introduction">Introduction</a></li>
+					<li class="nav-item"><a class="nav-link" href="#installation">Installation</a></li>
+					<li class="nav-item"><a class="nav-link" href="#folder_directories">Folder Directories</a></li>
+					<li class="nav-item"><a class="nav-link" href="#html_file">HTML File</a></li>	
+					<li class="nav-item"><a class="nav-link" href="#theme-feature">Theme Features</a></li>	
+					<li class="nav-item"><a class="nav-link" href="#credits_file">Credits </a></li>
+					<li class="nav-item"><a class="nav-link" href="#html_structure">Basic HTML Structure</a></li>
+					<li class="nav-item"><a class="nav-link" href="#our_product">Our Products </a></li>
+					<li class="nav-item"><a class="nav-link" href="#custom_work">Custom Work Requirements </a></li>
+					<li class="nav-item"><a class="nav-link" href="#version_history">Version History</a></li>
+				</ul>
+			</div>
+			<div class="sidebar-bottom">
+				<h6 class="name">W3CRM - Tailwind CSS Admin Dashboard Template</h6>
+				<span class="ver-info">Version 1.0</span>
+			</div>
+		</div>
+		<button type="button" id="mobileCloseBtn" class="navbar-btn">
+			<img src="images/close.png" alt="">
+		</button>
+	</nav>
+	
+	<!-- Page Content Holder -->
+	<div id="content">
+		
+		<!-- Top Nav -->
+		<header class="header">
+			<nav class="navbar navbar-default top-nav-bar">
+				<div class="container-fluid">
+					<div class="navbar-header">
+					   <button type="button" id="sidebarCollapse" class="navbar-btn">
+							<span></span>
+							<span></span>
+							<span></span>
+						</button>
+					</div>
+					<div class="extra-nav">
+						<a target="_blank" href="https://support.w3itexperts.com/" class="btn DZSupportBtn support-button">Support</a>
+						<a target="_blank" href="javascript:void(0);" class="btn DZBuyNowBtn support-button">Buy Now</a>
+						<a target="_blank" href="https://w3crm.dexignzone.com/xhtml/index.html" class="btn support-button">Live Demo</a>
+					</div>
+				</div>
+			</nav>	
+		</header>
+		
+		<!-- Banner -->
+		<section class="slide-banner overlay-black" style="background-image: url(images/bg2.jpg);">
+			<div class="container">
+				<div class="inner-content">
+					<h1 class="title">Documentation</h1>
+					<div class="colored-line"></div>
+					<div class="section-description">
+						W3CRM - Tailwind CSS Admin Dashboard Template
+					</div>
+					<div class="colored-line"></div>
+				</div>
+			</div>
+		</section>
+		
+		<!-- Introduction -->
+		<section class="app-brief introduction-wrapper text-center" id="introduction">
+			<div class="container center-align ">
+				<h2 class="title mt-0">W3CRM</h2>
+				<h4 class="sub-title">W3CRM - Tailwind CSS Admin Dashboard Template</h4>
+				<p>This documentation is last updated on 13 March 2024</p>
+				<a href="https://themeforest.net/item/w3crm-tailwind-admin-dashboard-template/reviews/43836931" target="_blank" class="wishes-bx">
+					<p>Thank you for purchasing this HTML template.</p>
+					<p class="rating-text">If you like this template, Please support us by rating this template with <strong>5 stars</strong></p>
+				</a>
+			</div>
+		</section>
+		
+		<hr>
+		
+		<!-- Sass Compile -->
+		<section class="app-brief" id="installation">
+			<div class="container left-align">
+				<div class="section-header">
+					<h2 class="dark-text title">Installation - </h2>
+				</div>
+				<div class="installation">
+					<div class="content-bx">
+						<h5 class="title">1.- Install Node Module</h5>
+						<p>Install tailwindcss modules via npm</p>
+<pre class="brush: javascript; h-100">
+npm install
+</pre>
+					</div>
+					
+					<div class="content-bx">
+						<h5 class="title">2.- Start the Tailwind CLI build process</h5>
+						<p>Run the CLI tool to scan your template files for classes and build your CSS.</p>
+<pre class="brush: javascript; h-100">
+npx tailwindcss -i ./src/assets/css/tailwind.css -o ./src/assets/css/style.css --watch
+</pre>
+					</div>
+					
+					<div class="content-bx">
+						<h5 class="title">3.- Start using Tailwind in your HTML</h5>
+						<p>Add your compiled CSS file to the <code>	&lt;head&gt;</code>  and start using Tailwind’s utility classes to style your content.</p>
+							<!-- <img src="../welcome/images/pic-1.png" alt=""> -->
+					</div>
+
+					
+				</div>
+			</div>
+		</section>
+		
+		<!-- Folder Directories -->
+		<section class="app-brief grey-bg" id="folder_directories">
+			<div class="container left-align">
+				<div class="section-header">
+					<h2 class="title">Folder Directories - </h2>
+				</div>
+				<div class="">
+					<ul class="list-files">
+						<li>
+							<div class="row">
+								<div class="col-sm-4">
+									<p class="text-highlight">images</p>
+								</div>
+								<div class="col-sm-8">
+									<p>This folder contains all the images of <span class="text-highlight">W3CRM</span> template.</p>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="row">
+								<div class="col-sm-4">
+									<p class="text-highlight">fonts</p>
+								</div>
+								<div class="col-sm-8">
+									<p>This folder font files for various template features.</p>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="row">
+								<div class="col-sm-4">
+									<p class="text-highlight">css</p>
+								</div>
+								<div class="col-sm-8">
+									<p>This folder contains all the CSS files of <span class="text-highlight">W3CRM</span> template.</p>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="row">
+								<div class="col-sm-4">
+									<p class="text-highlight">js</p>
+								</div>
+								<div class="col-sm-8">
+									<p>This folder has all javascript files for various template features.</p>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="row">
+								<div class="col-sm-4">
+									<p class="text-highlight">vendor</p>
+								</div>
+								<div class="col-sm-8">
+									<p>This folder has all plugins used in the template.</p>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="row">
+								<div class="col-sm-4">
+									<p class="text-highlight">script</p>
+								</div>
+								<div class="col-sm-8">
+									<p>This folder has all script contact form used in the template.</p>
+								</div>
+							</div>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</section>
+		
+		<!-- HTML FIle -->
+		<section class="app-brief" id="html_file">
+			<div class="container left-align">
+				<div class="section-header">
+					<h2 class="dark-text">HTML File- </h2>
+				</div>
+				<div id="dz_tree" class="tree-demo">
+					<ul>
+						<li data-jstree='{ "opened" : true }'>package
+							<ul>
+								<li data-jstree='{ "opened" : true }'>src
+									<ul>
+										<li data-jstree='{ "opened" : true }'>assets
+											<ul>
+												<li data-jstree='{ "selected" : false }'>css</li>
+												<li data-jstree='{ "selected" : false }'>icons</li>
+												<li data-jstree='{ "selected" : false }'>images</li>
+												<li data-jstree='{ "selected" : false }'>js</li>
+												<li data-jstree='{ "selected" : false }'>vendor</li>
+											</ul>
+										</li>
+										<li data-jstree='{ "type" : "file" }'>index.html</li>
+										<li data-jstree='{ "type" : "file" }'>index-2.html</li>
+										<li data-jstree='{ "type" : "file" }'>employee.html</li>
+									</ul>
+								</li>
+								<li data-jstree='{ "type" : "file" }'>package-lock.json</li>
+								<li data-jstree='{ "type" : "file" }'>postcss.config.js</li>
+								<li data-jstree='{ "type" : "file" }'>tailwind.config.js</li>
+							</ul>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</section>
+		
+		<hr>
+		
+		<!-- Theme Feature -->
+		<section class="app-brief" id="theme-feature">
+			<div class="container left-align">
+				<div class="section-header">
+					<h2 class="dark-text">Theme Features - </h2>
+					<h4><strong>js/deznav-init.js</strong></h4>
+				</div>
+				<div class="row demo-row m-b30">
+					<div class="col-lg-5">
+				<pre class="brush: javascript; h-100">
+
+dzSettingsOptions = {
+	typography: "poppins",
+	version: "light",
+	layout: "vertical",
+	primary: "color_1",
+	headerBg: "color_4",
+	navheaderBg: "color_4",
+	sidebarBg: "color_1",
+	sidebarStyle: "full",
+	sidebarPosition: "fixed",
+	headerPosition: "fixed",
+	containerLayout: "full",
+};
+</pre>
+					</div>
+					<div class="col-lg-7">
+						<img src="images/demo/pic9.jpg" alt="" class="w-100 demo-img">
+					</div>
+				
+				</div>
+				<h3>Color Theme - </h3>
+				<p>So many color option available</p>
+				<ul class="color-list m-b30">
+					<li>
+						<div class="overlay-text border text-black color-1">color_1</div>
+					</li>
+					<li>
+						<div class="overlay-text color-2">color_2</div>
+					</li>
+					<li>
+						<div class="overlay-text color-3">color_3</div>
+					</li>
+					<li>
+						<div class="overlay-text color-4">color_4</div>
+					</li>
+					<li>
+						<div class="overlay-text color-5">color_5</div>
+					</li>
+					<li>
+						<div class="overlay-text  color-6">color_6</div>
+					</li>
+					<li>
+						<div class="overlay-text  color-7">color_7</div>
+					</li>
+					<li>
+						<div class="overlay-text  color-8">color_8</div>
+					</li>
+					<li>
+						<div class="overlay-text  color-9">color_9</div>
+					</li>
+					<li>
+						<div class="overlay-text  color-10">color_10</div>
+					</li>
+					<li>
+						<div class="overlay-text  color-11">color_11</div>
+					</li>
+					<li>
+						<div class="overlay-text  color-12">color_12</div>
+					</li>
+				</ul>
+				<pre class="h-100 m-b50">
+var dezSettingsOptions = {
+	typography: "poppins",  		More Options => ["poppins" , "roboto" , "Open Sans" , "Helventivca" ]
+	version: "light",       		More Options => ["light" , "dark"]
+	layout: "horizontal",   		More Options => ["horizontal" , "vertical"]
+	primary: "color_11",			More Options => ["color_1," , "color_2," ..... "color_15"]
+	headerBg: "color_1",			More Options => ["color_1," , "color_2," ..... "color_15"]
+	navheaderBg: "color_1",			More Options => ["color_1," , "color_2," ..... "color_15"]
+	sidebarBg: "color_11",			More Options => ["color_1," , "color_2," ..... "color_15"]
+	sidebarStyle: "compact",		More Options => ["full" , "mini" , "compact" , "modern" , "overlay" , "icon-hover"]
+	sidebarPosition: "static",		More Options => ["static" , "fixed"]
+	headerPosition: "fixed",		More Options => ["static" , "fixed"]
+	containerLayout: "full",		More Options => ["full"]
+	direction: direction			More Options => ["ltr"]
+};
+</pre>
+				
+	</div>	
+		</section>
+		
+		<hr>
+		
+		<section class="app-brief" id="credits_file">
+			<div class="container left-align">
+				<div class="section-header">
+					<h2 class="dark-text">Credits -</h2>
+				</div>
+				<ul class="list-files">
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">apexchart</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://apexcharts.com" target="_blank">https://apexcharts.com</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">chart.js</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://www.chartjs.org" target="_blank">https://www.chartjs.org</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">chartist</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://gionkunz.github.io/chartist-js" target="_blank">https://gionkunz.github.io/chartist-js</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">chartist-plugin-tooltips</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/tmmdata/chartist-plugin-tooltip" target="_blank">https://github.com/tmmdata/chartist-plugin-tooltip</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">clockpicker</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://weareoutman.github.io/clockpicker" target="_blank">https://weareoutman.github.io/clockpicker</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">datatables</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://datatables.net" target="_blank">https://datatables.net</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">daterangepicker</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://www.daterangepicker.com/" target="_blank">https://www.daterangepicker.com/</a></p>
+							</div>
+						</div>
+					</li>
+					<!-- <li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">draggable</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://www.daterangepicker.com/" target="_blank">https://www.daterangepicker.com/</a></p>
+							</div>
+						</div>
+					</li> -->
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">dropzone</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://www.dropzonejs.com" target="_blank">https://www.dropzonejs.com</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">flot</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://www.flotcharts.org" target="_blank">https://www.flotcharts.org</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">flot-spline</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/miloszfalinski/jquery.flot.spline" target="_blank">https://github.com/miloszfalinski/jquery.flot.spline</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">fullcalendar</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://fullcalendar.io" target="_blank">https://fullcalendar.io</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">highlightjs</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://highlightjs.org" target="_blank">https://highlightjs.org</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">jquery</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://jquery.com" target="_blank">https://jquery.com</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">jquery-asColor</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/thecreation/jquery-asColor" target="_blank">https://github.com/thecreation/jquery-asColor</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">jquery-asColorPicker</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/thecreation/jquery-asColorPicker" target="_blank">https://github.com/thecreation/jquery-asColorPicker</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">jquery-asGradient</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://www.npmtrends.com/jquery-asGradient" target="_blank">https://www.npmtrends.com/jquery-asGradient</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">jquery-sparkline</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://plugins.jquery.com/sparkline" target="_blank">https://plugins.jquery.com/sparkline</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">jquery-steps</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="http://www.jquery-steps.com" target="_blank">http://www.jquery-steps.com</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">jquery-validation</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://jqueryvalidation.org" target="_blank">https://jqueryvalidation.org</a></p>									
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">jqvmap</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/10bestdesign/jqvmap" target="_blank">https://github.com/10bestdesign/jqvmap</a></p>
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">metismenu</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/onokumus/metismenu" target="_blank">https://github.com/onokumus/metismenu</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">moment</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://momentjs.com" target="_blank">https://momentjs.com</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">morris</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://morrisjs.github.io/morris.js" target="_blank">https://morrisjs.github.io/morris.js</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">nestable2</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://ramonsmit.github.io/Nestable2" target="_blank">https://ramonsmit.github.io/Nestable2</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">nouislider</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://refreshless.com/nouislider" target="_blank">https://refreshless.com/nouislider</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">niceselect</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://jqueryniceselect.hernansartorio.com/" target="_blank">https://jqueryniceselect.hernansartorio.com/</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">peity</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="http://benpickles.github.io/peity" target="_blank">http://benpickles.github.io/peity</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">powerful-calendar</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://www.jqueryscript.net/time-clock/powerful-calendar.html" target="_blank">https://www.jqueryscript.net/time-clock/powerful-calendar.html</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">pickadate</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://amsul.ca/pickadate.js" target="_blank">https://amsul.ca/pickadate.js</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">raphael</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/DmitryBaranovskiy/raphael" target="_blank">https://github.com/DmitryBaranovskiy/raphael</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">select2</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://select2.org" target="_blank">https://select2.org</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">svganimation</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/maxwellito/vivus" target="_blank">https://github.com/maxwellito/vivus</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">sweetalert2</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://sweetalert2.github.io" target="_blank">https://sweetalert2.github.io</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>	
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">Tailwind</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://tailwindcss.com/" target="_blank">https://tailwindcss.com/</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>	
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">tagify</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://yaireo.github.io/tagify/" target="_blank">https://yaireo.github.io/tagify/</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>	
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">toastr</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://github.com/CodeSeven/toastr" target="_blank">https://github.com/CodeSeven/toastr</a></p>	
+							</div>
+						</div>
+					</li>
+					<li>
+						<div class="row">
+							<div class="col-xl-4">
+								<p class="text-highlight">wnumb</p>
+							</div>
+							<div class="col-xl-8">
+								<p><a href="https://refreshless.com/wnumb" target="_blank">https://refreshless.com/wnumb</a></p>
+							</div>
+						</div>
+					</li>
+				</ul>
+			</div>
+		</section>
+		<hr>
+		
+		<!-- HTML Structure -->
+		<section class="app-brief" id="html_structure">
+				<div class="container left-align">
+					<div class="section-header">
+					<h2 class="title">HTML Structure - </h2>
+				</div>
+					
+					<h3>HTML Structure</h3>
+					<img src="images/screenshot/1.png" alt="1">
+					<div class="separator"></div>
+					<h3>Header</h3>
+					<img src="images/screenshot/2.png" alt="2">
+					<div class="separator"></div>
+					<div class="separator"></div>
+					<h3>Footer Section</h3>
+					<img src="images/screenshot/3.png" alt="3">
+					<div class="separator"></div>
+					<h3>Footer Essentials</h3>
+					<img src="images/screenshot/4.png" alt="4">
+				</div>
+			</section>
+		
+		<hr>
+		
+		<!-- Our Products -->
+		<section class="app-brief" id="our_product">
+			<div class="container left-align">
+				<div class="section-header">
+					<h2 class="dark-text title">Our Products - </h2>
+				</div>
+				<div class="row other-theme">
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/0zjyE">
+								<img src="images/product/wp-beglide.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href="https://1.envato.market/0zjyE">
+										BeGlide: Corporate Business Consultant Agency WordPress Theme 
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/NE0QP">
+								<img src="images/product/wp-bheem.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href="https://1.envato.market/NE0QP">
+										Bheem : Construction WordPress Theme RTL Ready 
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/WEdAZ">
+								<img src="images/product/wp-beautyzone.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href="https://1.envato.market/WEdAZ">
+										BeautyZone: Beauty Spa Salon WordPress Theme
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/6MAKK">
+								<img src="images/product/wp-bucklin.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href=" ">
+										Bucklin - Creative Personal Blog WordPress Theme 
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/oJLNY">
+								<img src="images/product/archia.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href="https://1.envato.market/oJLNY">
+										Archia - Architecture and Interior Design RTL Ready Template
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/XEnGb">
+								<img src="images/product/agency.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href="https://1.envato.market/XEnGb">
+										Agency | Creative Multipurpose Tailwind 4 HTML Template
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/3zZ9y">
+								<img src="images/product/constructzilla.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href="https://1.envato.market/3zZ9y">
+										ConstructZilla : Construction, Renovation & Building HTML Template With RTL Ready
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/ZEKLg">
+								<img src="images/product/cargozone.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href="https://1.envato.market/ZEKLg">
+										CargoZone - Transport, Cargo, Logistics & Business Multipurpose HTML Template
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 col-sm-6 m-b30">
+						<div class="product-port-bx">
+							<a target="_blank" href="https://1.envato.market/JZVO7">
+								<img src="images/product/yogazone.png" alt="">
+							</a>
+							<div class="product-info">
+								<h4 class="title">
+									<a target="_blank" href="https://1.envato.market/JZVO7">
+										YogaZone: Yoga, Payment & Meditation Mobile Responsive Tailwind Html Template
+									</a>
+								</h4>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="text-center">
+					<a href="https://themeforest.net/user/dexignzone/portfolio" target="_blank" class="btn">Our Products</a>
+				</div>
+			</div>
+		</section>
+		
+		<!-- Customization -->
+		<section class="app-brief custom-info" id="custom_work" style="background-image: url(images/bg1.png); background-position: left center;">
+			<div class="container left-align">
+				<div class="col-md-12 text-center">
+					<h2 class="m-t0">Do You Need Help To Customization</h2>
+					<h3>After Purchase A Template...</h3>
+					<h4>You Will Start Customizing According Your Requirement<br> <span>BUT</span> What If You Don't Know</h4>
+					<h3 class="text-black">SOLUTION IS <span><u>HIRE DexignZone</u></span></h3>
+					<div class="hire">
+						<h4><span class="">Hire Same Team For </span> <span>Quality Customization</span></h4>
+						<ul>
+							<li>In Order To Ensure Your Website Is Live, We Will Customize <br>The Template According To Your Requirements And Upload It to the Server.</li>
+						</ul>
+						<div class="gmail-box">
+							<a href="skype:rahulxarma?chat" class="gmail"><i class="fa-brands fa-skype"></i>rahulxarma</a>
+							<a target="_blank" href="mailto:dexignzones@gmail.com" class="gmail"><i class="fa fa-envelope"></i>dexignzones@gmail.com</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<!-- Change Log -->
+		<section class="app-brief change-log grey-bg" id="version_history">
+			<div class="container left-align">
+				<div class="section-header">
+					<h3 class="dark-text title">Version History - <a href="javascript:void();" class="scroltop topbutton text-primary" >#back to top</a></h3>
+				</div>
+				
+				<h5><span class="text-primary">v1.0</span> - 13 March 2024</h5>
+				<ul class="change-list">
+					<li>New - Created & Upload W3CRM</li>
+				</ul>
+				
+			</div>
+		</section>
+		
+		<!-- Footer -->
+		<footer class="footer text-center">
+			<div class="container">
+				<p class="copyright">© 2024 DexignZone, All Rights Reserved</p>
+			</div>
+		</footer>
+	
+	</div>
+	
+</div>
+<!-- JAVASCRIPT FILES ========================================= -->
+<script src="js/jquery.min.js"></script>
+<script src="plugins/bootstrap/bootstrap.min.js"></script>
+<script src="plugins/jstree/dist/jstree.min.js"></script>
+<script src="plugins/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+<script src="js/custom.js"></script>
+</body>
+</html>

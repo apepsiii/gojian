@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <!-- #include "../_partials/head.html" -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CandyCBT — Sesi Ujian</title>
+    <link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/niceselect/css/nice-select.css">
+    <link rel="stylesheet" href="../../assets/vendor/datatables/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/toastr/css/toastr.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="h-full">
+
+<div id="main-wrapper" class="show">
+
+    <!-- Nav Header -->
+    <div class="nav-header">
+        <a href="/backpanel/dashboard.html" class="brand-logo">
+            <img src="../../assets/images/logo-full.png" alt="CandyCBT" class="logo-abbr h-8" onerror="this.style.display='none'">
+            <span class="brand-title font-bold text-lg">CandyCBT</span>
+        </a>
+        <div class="nav-control">
+            <div class="hamburger"><span class="line"></span><span class="line"></span><span class="line"></span></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <!-- #include "../_partials/header.html" -->
+    <div class="header">
+        <div class="header-content">
+            <nav class="navbar navbar-expand">
+                <div class="navbar-collapse justify-between">
+                    <div class="header-left">
+                        <div class="dashboard_bar text-white font-semibold text-xl">Sesi Ujian</div>
+                    </div>
+                    <ul class="navbar-nav header-right flex flex-row h-full">
+                        <li class="nav-item pl-4 flex justify-center relative">
+                            <div class="dropdown header-profile2">
+                                <a data-dz-dropdown="DzProfileDropdown" class="dz-dropdown nav-link relative p-2 text-lg leading-[1] block duration-500" href="javascript:void(0);">
+                                    <div class="header-info2 flex items-center">
+                                        <div class="header-media mr-[7px] h-[1.875rem] w-[1.875rem] bg-primary-light rounded-full flex items-center justify-center text-primary text-xs font-bold">
+                                            <span id="user-avatar">US</span>
+                                        </div>
+                                        <div class="header-info text-white max-sm:hidden">
+                                            <h6 class="lg:text-[13px] text-xs mb-0.5 font-semibold text-white leading-[1]" id="user-name">Loading...</h6>
+                                            <p class="text-xs leading-[1] text-[#E1E1E1] mb-0" id="user-role">—</p>
+                                        </div>
+                                    </div>
+                                </a>
+                                <div id="DzProfileDropdown" class="dz-dropdown-menu dropdown-menu-end bg-white dark:bg-[#242424] absolute rounded-es-md rounded-ee-md w-[220px] right-0 top-full z-[9] shadow-[0_0_3.125rem_0_rgba(82,63,105,0.15)] py-2 hidden">
+                                    <div class="card border-0 mb-0">
+                                        <div class="card-footer py-1 px-0 border-t border-[#E6E6E6] dark:border-[#444444]">
+                                            <a href="javascript:void(0);" onclick="logout()" class="dropdown-item py-2 px-4 flex items-center text-[13px] text-danger hover:bg-danger-light group">
+                                                Keluar
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <!-- #include "../_partials/sidebar.html" -->
+    <div class="deznav">
+        <div class="deznav-scroll">
+            <ul class="metismenu" id="menu">
+                <li class="menu-title">MENU UTAMA</li>
+                <li><a href="/backpanel/dashboard.html"><div class="menu-icon"><i class="fas fa-home"></i></div><span class="nav-text">Dashboard</span></a></li>
+                <li class="menu-title">MASTER DATA</li>
+                <li class="mm-active"><a href="/backpanel/master/sessions.html" class="mm-active"><div class="menu-icon"><i class="fas fa-calendar-alt"></i></div><span class="nav-text">Sesi</span></a></li>
+                <li><a href="/backpanel/master/levels.html"><div class="menu-icon"><i class="fas fa-layer-group"></i></div><span class="nav-text">Level / Tingkat</span></a></li>
+                <li><a href="/backpanel/master/departments.html"><div class="menu-icon"><i class="fas fa-briefcase"></i></div><span class="nav-text">Jurusan</span></a></li>
+                <li><a href="/backpanel/master/classes.html"><div class="menu-icon"><i class="fas fa-users"></i></div><span class="nav-text">Kelas</span></a></li>
+                <li><a href="/backpanel/master/subjects.html"><div class="menu-icon"><i class="fas fa-book"></i></div><span class="nav-text">Mata Pelajaran</span></a></li>
+                <li><a href="/backpanel/master/exam-types.html"><div class="menu-icon"><i class="fas fa-file-alt"></i></div><span class="nav-text">Tipe Ujian</span></a></li>
+                <li class="menu-title">MANAJEMEN</li>
+                <li><a href="/backpanel/users.html"><div class="menu-icon"><i class="fas fa-user-cog"></i></div><span class="nav-text">Pengguna</span></a></li>
+                <li><a href="/backpanel/students.html"><div class="menu-icon"><i class="fas fa-user-graduate"></i></div><span class="nav-text">Siswa</span></a></li>
+                <li class="menu-title">UJIAN</li>
+                <li><a href="/backpanel/exam-banks.html"><div class="menu-icon"><i class="fas fa-database"></i></div><span class="nav-text">Bank Soal</span></a></li>
+                <li><a href="/backpanel/exams.html"><div class="menu-icon"><i class="fas fa-clipboard-list"></i></div><span class="nav-text">Ujian</span></a></li>
+                <li><a href="/backpanel/results.html"><div class="menu-icon"><i class="fas fa-chart-bar"></i></div><span class="nav-text">Hasil Ujian</span></a></li>
+                <li class="menu-title">KONTEN</li>
+                <li><a href="/backpanel/materials.html"><div class="menu-icon"><i class="fas fa-book-open"></i></div><span class="nav-text">Materi</span></a></li>
+                <li><a href="/backpanel/assignments.html"><div class="menu-icon"><i class="fas fa-tasks"></i></div><span class="nav-text">Tugas</span></a></li>
+                <li><a href="/backpanel/audit-logs.html"><div class="menu-icon"><i class="fas fa-history"></i></div><span class="nav-text">Audit Log</span></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-body">
+        <div class="container-fluid">
+
+            <!-- Page Header -->
+            <div class="row page-titles mx-0 mb-4">
+                <div class="col-sm-6 p-md-0">
+                    <div class="welcome-text">
+                        <h4>Sesi Ujian</h4>
+                        <span>Kelola sesi/periode pelaksanaan ujian</span>
+                    </div>
+                </div>
+                <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/backpanel/dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Sesi Ujian</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Card Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header flex items-center justify-between">
+                            <h4 class="card-title mb-0">Daftar Sesi Ujian</h4>
+                            <button class="btn btn-primary btn-sm" onclick="openModal()">
+                                <i class="fas fa-plus mr-1"></i> Tambah Sesi
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table id="tbl-sessions" class="table table-bordered table-hover w-full">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:50px">#</th>
+                                            <th>Nama Sesi</th>
+                                            <th>Waktu Mulai</th>
+                                            <th>Waktu Selesai</th>
+                                            <th>Dibuat</th>
+                                            <th style="width:120px">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbl-sessions-body">
+                                        <tr><td colspan="6" class="text-center py-4 text-gray-400">Memuat data...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div><!-- /content-body -->
+
+</div><!-- /main-wrapper -->
+
+<!-- Modal Tambah / Edit Sesi -->
+<div id="modal-session" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50">
+    <div class="bg-white dark:bg-[#1e2139] rounded-xl shadow-xl w-full max-w-md mx-4">
+        <div class="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700">
+            <h5 class="font-semibold text-base" id="modal-title">Tambah Sesi</h5>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+        <div class="p-5 space-y-4">
+            <input type="hidden" id="session-id">
+            <div>
+                <label class="block text-sm font-medium mb-1">Nama Sesi <span class="text-red-500">*</span></label>
+                <input type="text" id="session-name" class="form-control" placeholder="cth: Semester Ganjil 2025/2026">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Waktu Mulai</label>
+                <input type="datetime-local" id="session-start" class="form-control">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Waktu Selesai</label>
+                <input type="datetime-local" id="session-end" class="form-control">
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 p-5 border-t border-gray-200 dark:border-gray-700">
+            <button onclick="closeModal()" class="btn btn-outline-secondary btn-sm">Batal</button>
+            <button onclick="saveSession()" class="btn btn-primary btn-sm" id="btn-save">
+                <i class="fas fa-save mr-1"></i> Simpan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer Scripts -->
+<!-- #include "../_partials/footer.html" -->
+<script src="../../assets/vendor/global/global.min.js"></script>
+<script src="../../assets/vendor/niceselect/js/jquery.nice-select.js"></script>
+<script src="../../assets/vendor/datatables/js/jquery.dataTables.min.js"></script>
+<script src="../../assets/vendor/sweetalert2/dist/sweetalert2.min.js"></script>
+<script src="../../assets/vendor/toastr/js/toastr.min.js"></script>
+<script src="../../assets/js/deznav-init.js"></script>
+<script src="../../assets/js/custom.js"></script>
+<script src="../../assets/js/app/api.js"></script>
+<script src="../../assets/js/app/auth.js"></script>
+<script src="../../assets/js/app/utils.js"></script>
+
+<script>
+// ─── Auth Guard ────────────────────────────────────────────────────────────
+requireStaff();
+renderUserInfo();
+
+// ─── State ─────────────────────────────────────────────────────────────────
+let dtTable = null;
+const ENDPOINT = '/admin/sessions';
+
+// ─── Init ───────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    loadSessions();
+});
+
+// ─── Load Data ──────────────────────────────────────────────────────────────
+async function loadSessions() {
+    try {
+        const json = await apiGet(ENDPOINT);
+        const items = Array.isArray(json) ? json : (json.data || []);
+        renderTable(items);
+    } catch (e) {
+        console.error(e);
+        toastr.error('Gagal memuat data sesi');
+        renderTable([]);
+    }
+}
+
+function renderTable(items) {
+    if (dtTable) { dtTable.destroy(); dtTable = null; }
+
+    const tbody = document.getElementById('tbl-sessions-body');
+    if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-gray-400">Belum ada data</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = items.map((item, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${escHtml(item.name)}</td>
+            <td>${item.start_time ? formatDatetime(item.start_time) : '<span class="text-gray-400">—</span>'}</td>
+            <td>${item.end_time   ? formatDatetime(item.end_time)   : '<span class="text-gray-400">—</span>'}</td>
+            <td>${formatDate(item.created_at)}</td>
+            <td>
+                <button class="btn btn-xs btn-warning mr-1" onclick="editSession(${item.id})" title="Edit">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-xs btn-danger" onclick="deleteSession(${item.id}, '${escHtml(item.name)}')" title="Hapus">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+
+    dtTable = $('#tbl-sessions').DataTable({
+        language: dtLang(),
+        pageLength: 10,
+        order: [[0, 'asc']],
+        columnDefs: [{ orderable: false, targets: [5] }]
+    });
+}
+
+// ─── Modal ──────────────────────────────────────────────────────────────────
+function openModal(id) {
+    document.getElementById('session-id').value   = id || '';
+    document.getElementById('session-name').value = '';
+    document.getElementById('session-start').value = '';
+    document.getElementById('session-end').value   = '';
+    document.getElementById('modal-title').textContent = id ? 'Edit Sesi' : 'Tambah Sesi';
+    showModal('modal-session');
+}
+
+function closeModal() { hideModal('modal-session'); }
+
+async function editSession(id) {
+    try {
+        const json = await apiGet(`${ENDPOINT}/${id}`);
+        const item = json.data || json;
+        document.getElementById('session-id').value    = item.id;
+        document.getElementById('session-name').value  = item.name;
+        document.getElementById('session-start').value = item.start_time ? toDatetimeLocal(item.start_time) : '';
+        document.getElementById('session-end').value   = item.end_time   ? toDatetimeLocal(item.end_time)   : '';
+        document.getElementById('modal-title').textContent = 'Edit Sesi';
+        showModal('modal-session');
+    } catch (e) {
+        toastr.error('Gagal memuat data sesi');
+    }
+}
+
+// ─── Save ────────────────────────────────────────────────────────────────────
+async function saveSession() {
+    const id        = document.getElementById('session-id').value;
+    const name      = document.getElementById('session-name').value.trim();
+    const startTime = document.getElementById('session-start').value;
+    const endTime   = document.getElementById('session-end').value;
+
+    if (!name) { toastr.warning('Nama sesi wajib diisi'); return; }
+
+    const body = { name };
+    if (startTime) body.start_time = new Date(startTime).toISOString();
+    if (endTime)   body.end_time   = new Date(endTime).toISOString();
+
+    setBtnLoading('btn-save', true);
+    try {
+        if (id) {
+            await apiPut(`${ENDPOINT}/${id}`, body);
+            toastr.success('Sesi berhasil diperbarui');
+        } else {
+            await apiPost(ENDPOINT, body);
+            toastr.success('Sesi berhasil ditambahkan');
+        }
+        closeModal();
+        loadSessions();
+    } catch (e) {
+        toastr.error(e.message || 'Gagal menyimpan data');
+    } finally {
+        setBtnLoading('btn-save', false);
+    }
+}
+
+// ─── Delete ──────────────────────────────────────────────────────────────────
+async function deleteSession(id, name) {
+    const confirmed = await Swal.fire({
+        title: 'Hapus Sesi?',
+        html: `Sesi <strong>${escHtml(name)}</strong> akan dihapus permanen.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#d33',
+    });
+    if (!confirmed.isConfirmed) return;
+
+    try {
+        await apiDelete(`${ENDPOINT}/${id}`);
+        toastr.success('Sesi berhasil dihapus');
+        loadSessions();
+    } catch (e) {
+        toastr.error(e.message || 'Gagal menghapus data');
+    }
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function escHtml(str) {
+    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatDate(str) {
+    if (!str) return '—';
+    return new Date(str).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+}
+function formatDatetime(str) {
+    if (!str) return '—';
+    return new Date(str).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+function toDatetimeLocal(str) {
+    if (!str) return '';
+    const d = new Date(str);
+    return d.getFullYear() + '-'
+        + String(d.getMonth()+1).padStart(2,'0') + '-'
+        + String(d.getDate()).padStart(2,'0') + 'T'
+        + String(d.getHours()).padStart(2,'0') + ':'
+        + String(d.getMinutes()).padStart(2,'0');
+}
+function dtLang() {
+    return {
+        search: 'Cari:', lengthMenu: 'Tampilkan _MENU_ data',
+        info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+        paginate: { previous: 'Prev', next: 'Next' },
+        emptyTable: 'Tidak ada data', zeroRecords: 'Data tidak ditemukan'
+    };
+}
+function showModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.style.display='flex'; }
+function hideModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.style.display=''; }
+function setBtnLoading(id, loading) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.disabled = loading;
+    btn.innerHTML = loading ? '<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...' : '<i class="fas fa-save mr-1"></i> Simpan';
+}
+</script>
+</body>
+</html>

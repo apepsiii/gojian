@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CandyCBT — Detail Materi</title>
+    <link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/toastr/css/toastr.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="h-full">
+
+<div id="main-wrapper" class="show">
+
+    <div id="bp-shell"></div>
+
+    <div class="content-body">
+        <div class="container-fluid">
+
+            <div class="row page-titles mx-0 mb-4">
+                <div class="col-sm-6 p-md-0"><div class="welcome-text"><h4 id="m-title">Detail Materi</h4><span id="m-meta">—</span></div></div>
+                <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/backpanel/dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/backpanel/materials/index.html">Materi</a></li>
+                        <li class="breadcrumb-item active">Detail</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-9">
+                    <div class="card">
+                        <div class="card-header flex items-center justify-between">
+                            <h4 class="card-title mb-0">Isi Materi</h4>
+                            <a href="/backpanel/materials/index.html" class="btn btn-outline-secondary btn-xs">Kembali</a>
+                        </div>
+                        <div class="card-body">
+                            <div id="m-content" class="whitespace-pre-wrap text-sm leading-relaxed">Memuat...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="../../assets/vendor/global/global.min.js"></script>
+<script src="../../assets/vendor/toastr/js/toastr.min.js"></script>
+<script src="../../assets/js/app/layout.js"></script>
+<script>renderBackpanelShell('Detail Materi');</script>
+<script src="../../assets/js/deznav-init.js"></script>
+<script src="../../assets/js/custom.js"></script>
+<script src="../../assets/js/app/api.js"></script>
+<script src="../../assets/js/app/auth.js"></script>
+<script src="../../assets/js/app/utils.js"></script>
+
+<script>
+requireStaff();
+renderUserInfo();
+
+const id = new URLSearchParams(window.location.search).get('id');
+if (!id) window.location.href = '/backpanel/materials/index.html';
+
+document.addEventListener('DOMContentLoaded', async function () {
+    try {
+        const res = await apiGet(`/admin/materials/${id}`);
+        const m = res.data || res;
+        document.getElementById('m-title').textContent = m.title || 'Detail Materi';
+        document.getElementById('m-meta').textContent = `Dibuat: ${formatDate(m.created_at)}`;
+        document.getElementById('m-content').textContent = m.content || '(Tidak ada konten teks)';
+    } catch (e) { toastr.error('Gagal memuat detail materi'); }
+});
+</script>
+</body>
+</html>

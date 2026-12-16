@@ -1,200 +1,128 @@
-# CBT APEP Backend Scaffold
+# CandyCBT (`gojian`) — Go + Echo + MySQL
 
-Backend scaffold awal untuk rewrite `CandyCBT` menggunakan **Go**, **Echo**, dan **MySQL**.
+Rewrite modern sistem **Computer-Based Testing (CandyCBT)** menggunakan **Go**, **Echo v4**, dan **MySQL**, dengan arsitektur *modular monolith* (API-first) serta antarmuka Multi-Page Application (MPA) untuk **Backpanel (Admin/Guru)** dan **Portal Siswa**.
 
-## Yang sudah tersedia
+---
 
-- struktur project modular minimal
-- bootstrap server di `cmd/api`
-- config berbasis environment variable
-- structured logging
-- DB client base dengan ping opsional saat startup
-- request ID middleware
-- security headers middleware
-- recovery middleware
-- response envelope standar
-- health endpoint `GET /api/v1/health`
-- auth module minimal (`POST /api/v1/auth/login`, `GET /api/v1/auth/me`)
-- role guard middleware untuk endpoint berbasis role
-- repository base dan transaction helper awal
-- audit log service minimal
-- CRUD users admin-only
-- CRUD students admin-only
-- CRUD master data inti admin-only (`classes`, `levels`, `departments`, `subjects`, `exam_types`, `exam_sessions`)
-- CRUD exam banks + questions admin-only
-- metadata attachment dasar untuk soal
-- CRUD exam scheduling + activation workflow + token refresh admin-only
-- runtime ujian siswa baseline (`active exams`, `start/resume`, navigation, save answer, doubtful, submit)
-- scoring dan results baseline untuk soal objektif + publish policy awal
-- CRUD materials admin-only
-- migration baseline awal di folder `migrations/`
-- dokumen roadmap implementasi di `rewrite/implementation-roadmap.md`
-- ADR schema convention di `rewrite/ADR-id-and-schema-convention.md`
-- ADR migration tooling di `rewrite/ADR-migration-tooling.md`
-- target schema awal di `rewrite/schema-target.md`
-- migration runbook awal di `rewrite/migration-runbook.md`
+## Status Proyek
 
-## Struktur utama
+| Area | Status | Keterangan |
+|---|---|---|
+| **Backend API (`internal/`)** | ~95% | Auth JWT, Master Data, Bank Soal, Ujian, Exam Runtime, Scoring, Materi, Tugas, Audit Log, Upload Security |
+| **Database & Migrasi (`migrations/`)** | Selesai | 8 pasang migrasi `goose` (`up`/`down`) + 3 script ETL migrasi data legacy |
+| **Frontend (`web/`)** | FE-0 s/d FE-7 | Portal Backpanel (Users, Students, Bank Soal, Ujian, Monitoring, Hasil, Materi, Tugas, Audit Log) & Portal Siswa (Dashboard, Exam Room, Result) |
+| **Dokumentasi (`rewrite/`)** | Lengkap | PRD, ADR, Schema Target, OpenAPI 3.0 (`openapi.yaml`), Roadmap BE & FE |
+
+---
+
+## Tech Stack
+
+- **Backend:** Go, Echo v4, `slog` (structured logging), JWT HS256
+- **Database:** MySQL + `goose` (schema migration)
+- **Frontend:** HTML + Vanilla JS + Tailwind CSS (W3CRM base), DataTables, SweetAlert2, Toastr
+- **Testing:** Go `testing` (unit test & integration test dengan build tag `integration`)
+
+---
+
+## Struktur Direktori
 
 ```text
-cmd/api
-internal/app
-internal/auth
-internal/audit
-internal/config
-internal/db
-internal/repository
-internal/http/handler
-internal/http/middleware
-internal/http/response
-internal/http/router
-internal/logger
-internal/exambanks
-internal/exams
-internal/masterdata
-internal/runtimeexam
-internal/students
-internal/users
-migrations
-rewrite
+cmd/api/               # Entrypoint HTTP server
+internal/
+  app/                 # Wiring aplikasi
+  assignments/         # Tugas & pengumpulan siswa
+  audit/               # Audit logging
+  auth/                # Login, refresh, logout, password hashing, seed
+  config/              # Loader & validasi environment variable
+  db/                  # MySQL client & health check
+  exambanks/           # Bank soal, butir soal, attachment metadata
+  exams/               # Jadwal ujian, aktivasi, token
+  http/                # Handler, middleware (auth, CSRF, rate limit, security headers), router
+  logger/              # Structured logger
+  masterdata/          # Classes, levels, departments, subjects, exam_types, exam_sessions
+  materials/           # Materi pembelajaran
+  repository/          # Base repository & transaction helper
+  results/             # Auto scoring PG, manual grading esai, publish policy
+  runtimeexam/         # Start/resume attempt, navigasi, save answer, doubtful, sync, submit
+  storage/             # Validasi upload 4 lapis (size, MIME, ext, spoofing check)
+  students/            # Manajemen siswa
+  testdb/              # Helper integration test DB
+  users/               # Manajemen user (admin/teacher/proctor)
+  validation/          # Helper validasi request
+migrations/            # 000001..000008 up/down SQL + etl/
+rewrite/               # Dokumen arsitektur, ADR, roadmap BE/FE, openapi.yaml
+web/
+  assets/              # CSS, JS app modules (api.js, auth.js, utils.js), vendor
+  backpanel/           # Portal Admin/Guru
+  student/             # Portal Siswa (login, dashboard, exam-room, result)
 ```
 
-## Environment variables utama
+---
 
-- `APP_NAME`
-- `APP_ENV`
-- `HTTP_ADDRESS`
-- `HTTP_REQUEST_TIMEOUT`
-- `DB_HOST`
-- `DB_PORT`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASSWORD`
-- `DB_MAX_OPEN_CONNS`
-- `DB_MAX_IDLE_CONNS`
-- `DB_CONN_MAX_LIFETIME`
+## Menjalankan Aplikasi (Local Development)
+
+### 1. Prasyarat
+- Go 1.23+
+- MySQL 8.0+ / MariaDB
+
+### 2. Konfigurasi Environment
+Variabel utama (memiliki default aman untuk local development):
+- `APP_NAME`, `APP_ENV` (`local` / `production`), `HTTP_ADDRESS` (default `:8080`)
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
 - `DB_PING_ON_STARTUP`
-- `AUTH_MODE`
-- `AUTH_JWT_SECRET`
-- `REQUEST_BODY_BYTES`
+- `AUTH_MODE`, `AUTH_JWT_SECRET` (di `production` wajib minimal 32 karakter dan bukan default)
+- `RATE_LIMIT_LOGIN_MAX_ATTEMPTS`, `RATE_LIMIT_LOGIN_WINDOW`
 
-Semua punya default aman untuk local development.
-
-## Menjalankan aplikasi
-
+### 3. Jalankan Server
 ```bash
 go run ./cmd/api
 ```
 
-Lalu buka:
+### 4. Akses Aplikasi
+- **Health Check:** `http://localhost:8080/api/v1/health`
+- **Login Backpanel (Admin/Guru):** `http://localhost:8080/backpanel/auth/login.html`
+- **Login Siswa:** `http://localhost:8080/student/auth/login.html`
 
-- `http://localhost:8080/api/v1/health`
+> **Akun Admin Default (dari migrasi awal):**
+> - Username: `admin`
+> - Password: `admin123`
+>
+> *Segera ganti password pada environment non-lokal.*
 
-## Auth seed default
+---
 
-Migration awal auth menambahkan 1 user admin default:
+## Ringkasan Endpoint API (`/api/v1`)
 
-- username: `admin`
-- password: `admin123`
-- role: `admin`
+Dokumentasi lengkap seluruh 70+ endpoint tersedia di [`rewrite/openapi.yaml`](./rewrite/openapi.yaml).
 
-Ganti segera pada environment non-lokal.
+- **Public & Auth:** `GET /health`, `GET /csrf-token`, `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`, `POST /auth/logout`
+- **Student Runtime (`/me/...`):**
+  - Ujian: `GET /me/exams/active`, `POST /me/exams/:examId/start`, `GET /me/exams/:examId/recovery`, `POST /me/exams/:examId/sync`, `POST /me/exams/:examId/submit`, `GET /me/exams/:examId/result`
+  - Soal: `GET /me/exams/:examId/questions`, `PUT /me/exams/:examId/questions/:questionId/answer`, `PUT /me/exams/:examId/questions/:questionId/doubtful`
+  - Materi & Tugas: `GET /me/materials`, `POST /me/assignments/:id/submissions`
+- **Admin / Staff (`/admin/...`):**
+  - Manajemen: `users`, `students`, `classes`, `levels`, `departments`, `subjects`, `exam-types`, `sessions`
+  - Ujian: `exam-banks`, `questions`, `exams` (`activate`, `deactivate`, `token/refresh`, `participants/status`), `results`, `essay-grade`
+  - Konten & Ops: `materials`, `assignments`, `submissions/:id/grade`, `audit-logs`, `upload`
 
-## Contoh flow auth
+---
 
-`POST /api/v1/auth/login`
+## Testing
 
-Request body:
+```bash
+# Unit test seluruh package
+go test ./...
 
-```json
-{
-	"username": "admin",
-	"password": "admin123"
-}
+# Integration test repository (membutuhkan MySQL test DB)
+go test -tags integration -v ./internal/auth/ ./internal/runtimeexam/ ./internal/results/
 ```
 
-Response sukses akan mengembalikan access token Bearer. Gunakan token itu untuk memanggil `GET /api/v1/auth/me` dengan header `Authorization: Bearer <token>`.
+---
 
-## Contoh endpoint role-protected
+## Dokumentasi Lanjutan (`rewrite/`)
 
-- `GET /api/v1/admin/dashboard`
-- `GET /api/v1/admin/users`
-- `POST /api/v1/admin/users`
-- `GET /api/v1/admin/users/:id`
-- `PUT /api/v1/admin/users/:id`
-- `DELETE /api/v1/admin/users/:id`
-- `GET /api/v1/admin/students`
-- `POST /api/v1/admin/students`
-- `GET /api/v1/admin/students/:id`
-- `PUT /api/v1/admin/students/:id`
-- `DELETE /api/v1/admin/students/:id`
-- `GET /api/v1/admin/classes`
-- `GET /api/v1/admin/levels`
-- `GET /api/v1/admin/departments`
-- `GET /api/v1/admin/subjects`
-- `GET /api/v1/admin/exam-types`
-- `GET /api/v1/admin/sessions`
-- `GET /api/v1/admin/exam-banks`
-- `POST /api/v1/admin/exam-banks`
-- `GET /api/v1/admin/exam-banks/:id`
-- `PUT /api/v1/admin/exam-banks/:id`
-- `DELETE /api/v1/admin/exam-banks/:id`
-- `GET /api/v1/admin/exams`
-- `POST /api/v1/admin/exams`
-- `GET /api/v1/admin/exams/:id`
-- `PUT /api/v1/admin/exams/:id`
-- `DELETE /api/v1/admin/exams/:id`
-- `POST /api/v1/admin/exams/:id/activate`
-- `POST /api/v1/admin/exams/:id/deactivate`
-- `POST /api/v1/admin/exams/:id/token/refresh`
-- `GET /api/v1/me/exams/active`
-- `POST /api/v1/me/exams/:examId/start`
-- `GET /api/v1/me/exams/:examId/questions`
-- `GET /api/v1/me/exams/:examId/questions/:questionId`
-- `PUT /api/v1/me/exams/:examId/questions/:questionId/answer`
-- `PUT /api/v1/me/exams/:examId/questions/:questionId/doubtful`
-- `GET /api/v1/me/exams/:examId/recovery`
-- `POST /api/v1/me/exams/:examId/sync`
-- `POST /api/v1/me/exams/:examId/submit`
-- `GET /api/v1/me/exams/:examId/result`
-- `GET /api/v1/admin/exam-banks/:id/questions`
-- `POST /api/v1/admin/exam-banks/:id/questions`
-- `GET /api/v1/admin/questions/:id`
-- `PUT /api/v1/admin/questions/:id`
-- `DELETE /api/v1/admin/questions/:id`
-- `POST /api/v1/admin/exams/:id/score/:studentId`
-- `GET /api/v1/admin/exams/:id/results`
-- `GET /api/v1/admin/materials`
-- `POST /api/v1/admin/materials`
-- `GET /api/v1/admin/materials/:id`
-- `PUT /api/v1/admin/materials/:id`
-- `DELETE /api/v1/admin/materials/:id`
-
-Endpoint ini membutuhkan:
-- token valid
-- role `admin`
-
-## Audit log saat ini
-
-Saat ini audit log minimal sudah mencatat:
-
-- login sukses
-- user dibuat
-- user diubah
-- user dihapus
-
-Jika DB belum aktif, audit log akan no-op agar development scaffold tetap ringan.
-
-## Catatan migration
-
-Folder `migrations/` saat ini berisi baseline SQL awal dan seed auth default.
-Tool migrasi yang dipilih untuk fase awal adalah **`goose`**.
-Wiring command migration ke task runner aplikasi belum dipasang otomatis, tetapi keputusan tooling, runbook, dan schema target awal sudah terdokumentasi di folder `rewrite/`.
-
-## Langkah berikutnya yang direkomendasikan
-
-1. finalkan strategi refresh/logout/revocation auth production-grade
-2. turunkan `rewrite/schema-target.md` menjadi migration domain berikutnya
-3. tambahkan wrapper command/task untuk `goose`
-4. implement master data domain berikutnya
-5. lanjut ke exam runtime engine
+- [`rewrite/implementation-roadmap.md`](./rewrite/implementation-roadmap.md) — Roadmap & status backend
+- [`rewrite/fe-implementation-roadmap.md`](./rewrite/fe-implementation-roadmap.md) — Roadmap & checklist frontend
+- [`rewrite/openapi.yaml`](./rewrite/openapi.yaml) — Spesifikasi OpenAPI 3.0.3
+- [`rewrite/schema-target.md`](./rewrite/schema-target.md) — Desain skema database target
+- [`rewrite/migration-runbook.md`](./rewrite/migration-runbook.md) — Panduan migrasi database & ETL

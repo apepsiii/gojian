@@ -593,68 +593,68 @@ Bisa Menyusul:
 ### Backpanel
 ```
 FE-0: Setup
-[ ] Struktur folder web/ dibuat
-[ ] Assets template tercopy
-[ ] api.js, auth.js, utils.js, datatables.js selesai
-[ ] Sidebar menu CandyCBT selesai
+[x] Struktur folder web/ dibuat
+[x] Assets template tercopy
+[x] api.js, auth.js, utils.js, datatables.js selesai
+[x] Sidebar menu CandyCBT selesai
 
 FE-1: Auth
-[ ] backpanel/auth/login.html
-[ ] student/auth/login.html
+[x] backpanel/auth/login.html
+[x] student/auth/login.html
 
 FE-2: Dashboard & Master
-[ ] backpanel/dashboard.html
-[ ] backpanel/master/sessions.html
-[ ] backpanel/master/levels.html
-[ ] backpanel/master/departments.html
-[ ] backpanel/master/classes.html
-[ ] backpanel/master/subjects.html
-[ ] backpanel/master/exam-types.html
+[x] backpanel/dashboard.html
+[x] backpanel/master/sessions.html
+[x] backpanel/master/levels.html
+[x] backpanel/master/departments.html
+[x] backpanel/master/classes.html
+[x] backpanel/master/subjects.html
+[x] backpanel/master/exam-types.html
 
 FE-3: Pengguna & Siswa
-[ ] backpanel/users/index.html
-[ ] backpanel/users/create.html
-[ ] backpanel/users/edit.html
-[ ] backpanel/students/index.html
-[ ] backpanel/students/create.html
-[ ] backpanel/students/edit.html
-[ ] backpanel/students/detail.html
-[ ] backpanel/students/import.html
+[x] backpanel/users/index.html
+[x] backpanel/users/create.html
+[x] backpanel/users/edit.html
+[x] backpanel/students/index.html
+[x] backpanel/students/create.html
+[x] backpanel/students/edit.html
+[x] backpanel/students/detail.html
+[x] backpanel/students/import.html
 
 FE-4: Bank Soal & Ujian
-[ ] backpanel/exam-banks/index.html
-[ ] backpanel/exam-banks/create.html
-[ ] backpanel/exam-banks/edit.html
-[ ] backpanel/exam-banks/detail.html
-[ ] backpanel/questions/create.html
-[ ] backpanel/questions/edit.html
-[ ] backpanel/exams/index.html
-[ ] backpanel/exams/create.html
-[ ] backpanel/exams/edit.html
-[ ] backpanel/exams/detail.html
-[ ] backpanel/exams/monitoring.html
+[x] backpanel/exam-banks/index.html
+[x] backpanel/exam-banks/create.html
+[x] backpanel/exam-banks/edit.html
+[x] backpanel/exam-banks/detail.html
+[x] backpanel/questions/create.html
+[x] backpanel/questions/edit.html
+[x] backpanel/exams/index.html
+[x] backpanel/exams/create.html
+[x] backpanel/exams/edit.html
+[x] backpanel/exams/detail.html
+[x] backpanel/exams/monitoring.html
 
 FE-5: Hasil Ujian
-[ ] backpanel/results/index.html
-[ ] backpanel/results/detail.html
-[ ] backpanel/results/grading.html
+[x] backpanel/results/index.html
+[x] backpanel/results/detail.html
+[x] backpanel/results/grading.html
 
 FE-6: Materi, Tugas, Audit
-[ ] backpanel/materials/index.html
-[ ] backpanel/materials/create.html
-[ ] backpanel/materials/detail.html
-[ ] backpanel/assignments/index.html
-[ ] backpanel/assignments/create.html
-[ ] backpanel/assignments/detail.html
-[ ] backpanel/audit-logs/index.html
+[x] backpanel/materials/index.html
+[x] backpanel/materials/create.html
+[x] backpanel/materials/detail.html
+[x] backpanel/assignments/index.html
+[x] backpanel/assignments/create.html
+[x] backpanel/assignments/detail.html
+[x] backpanel/audit-logs/index.html
 ```
 
 ### Student Portal
 ```
 FE-7: Student Portal
-[ ] student/dashboard.html
-[ ] student/exam-room.html   ← PRIORITAS TERTINGGI
-[ ] student/result.html
+[x] student/dashboard.html
+[x] student/exam-room.html   ← PRIORITAS TERTINGGI
+[x] student/result.html
 ```
 
 ### QA

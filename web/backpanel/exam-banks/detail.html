@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CandyCBT — Detail Bank Soal</title>
+    <link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/datatables/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/toastr/css/toastr.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="h-full">
+
+<div id="main-wrapper" class="show">
+
+    <div id="bp-shell"></div>
+
+    <div class="content-body">
+        <div class="container-fluid">
+
+            <div class="row page-titles mx-0 mb-4">
+                <div class="col-sm-6 p-md-0">
+                    <div class="welcome-text">
+                        <h4 id="bank-title">Bank Soal</h4>
+                        <span id="bank-desc">Daftar butir soal</span>
+                    </div>
+                </div>
+                <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/backpanel/dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/backpanel/exam-banks/index.html">Bank Soal</a></li>
+                        <li class="breadcrumb-item active">Detail</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="card-title mb-0">Daftar Soal</h4>
+                            <div class="flex gap-2">
+                                <a href="/backpanel/exam-banks/index.html" class="btn btn-outline-secondary btn-sm">Kembali</a>
+                                <a id="btn-add-q" href="#" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus mr-1"></i> Tambah Soal
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table id="tbl-main" class="table table-bordered table-hover w-full">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:50px">#</th>
+                                            <th>Tipe</th>
+                                            <th>Pertanyaan</th>
+                                            <th>Kunci</th>
+                                            <th>Bobot</th>
+                                            <th style="width:120px">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbl-body">
+                                        <tr><td colspan="6" class="text-center py-4 text-gray-400">Memuat data...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="../../assets/vendor/global/global.min.js"></script>
+<script src="../../assets/vendor/datatables/js/jquery.dataTables.min.js"></script>
+<script src="../../assets/vendor/sweetalert2/dist/sweetalert2.min.js"></script>
+<script src="../../assets/vendor/toastr/js/toastr.min.js"></script>
+<script src="../../assets/js/app/layout.js"></script>
+<script>renderBackpanelShell('Daftar Soal');</script>
+<script src="../../assets/js/deznav-init.js"></script>
+<script src="../../assets/js/custom.js"></script>
+<script src="../../assets/js/app/api.js"></script>
+<script src="../../assets/js/app/auth.js"></script>
+<script src="../../assets/js/app/utils.js"></script>
+
+<script>
+requireStaff();
+renderUserInfo();
+
+const bankId = new URLSearchParams(window.location.search).get('id');
+if (!bankId) window.location.href = '/backpanel/exam-banks/index.html';
+document.getElementById('btn-add-q').href = `/backpanel/questions/create.html?bank_id=${bankId}`;
+
+let dtTable = null;
+
+document.addEventListener('DOMContentLoaded', loadAll);
+
+async function loadAll() {
+    try {
+        const [bankRes, qRes] = await Promise.all([
+            apiGet(`/admin/exam-banks/${bankId}`),
+            apiGet(`/admin/exam-banks/${bankId}/questions`)
+        ]);
+        const bank = bankRes.data || bankRes;
+        document.getElementById('bank-title').textContent = bank.title || 'Bank Soal';
+        document.getElementById('bank-desc').textContent = bank.description || 'Daftar butir soal';
+
+        const questions = Array.isArray(qRes) ? qRes : (qRes.data || []);
+        renderTable(questions);
+    } catch (e) {
+        toastr.error('Gagal memuat daftar soal');
+        renderTable([]);
+    }
+}
+
+function renderTable(items) {
+    if (dtTable) { dtTable.destroy(); dtTable = null; }
+    const tbody = document.getElementById('tbl-body');
+    if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-gray-400">Belum ada soal</td></tr>';
+        return;
+    }
+    tbody.innerHTML = items.map((q, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td><span class="badge badge-info">${escHtml(q.question_type)}</span></td>
+            <td>${escHtml(truncate(q.prompt || '', 80))}</td>
+            <td><code>${escHtml(q.correct_answer || '—')}</code></td>
+            <td>${q.weight ?? 1}</td>
+            <td>
+                <a href="/backpanel/questions/edit.html?id=${q.id}&bank_id=${bankId}" class="btn btn-xs btn-warning mr-1" title="Edit"><i class="fas fa-edit"></i></a>
+                <button class="btn btn-xs btn-danger" onclick="deleteQuestion(${q.id})" title="Hapus"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>
+    `).join('');
+    dtTable = $('#tbl-main').DataTable({
+        language: dtLang(),
+        pageLength: 10,
+        columnDefs: [{ orderable: false, targets: [5] }]
+    });
+}
+
+async function deleteQuestion(id) {
+    const ok = await confirmDelete('Hapus soal ini?');
+    if (!ok) return;
+    try {
+        await apiDelete(`/admin/questions/${id}`);
+        toastr.success('Soal berhasil dihapus');
+        loadAll();
+    } catch (e) {
+        toastr.error(e.message || 'Gagal menghapus soal');
+    }
+}
+</script>
+</body>
+</html>

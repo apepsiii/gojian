@@ -255,3 +255,52 @@ async function confirmDelete(itemName = 'data ini') {
     });
     return result.isConfirmed;
 }
+
+/**
+ * Escape karakter HTML untuk mencegah XSS saat render string dinamis
+ * @param {any} str
+ * @returns {string}
+ */
+function escHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/**
+ * Konfigurasi bahasa Indonesia standar untuk DataTables client-side
+ * @returns {object}
+ */
+function dtLang() {
+    return {
+        search: 'Cari:',
+        lengthMenu: 'Tampilkan _MENU_ data',
+        info: '_START_–_END_ dari _TOTAL_',
+        infoEmpty: '0 data',
+        paginate: { previous: 'Prev', next: 'Next' },
+        emptyTable: 'Belum ada data',
+        zeroRecords: 'Tidak ada data yang cocok',
+    };
+}
+
+/**
+ * Toggle loading state pada tombol submit/simpan
+ * @param {string} id
+ * @param {boolean} isLoading
+ * @param {string} [defaultHtml]
+ */
+function setBtnLoading(id, isLoading, defaultHtml) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    if (isLoading) {
+        if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...';
+    } else {
+        btn.disabled = false;
+        btn.innerHTML = defaultHtml || btn.dataset.origHtml || '<i class="fas fa-save mr-1"></i> Simpan';
+    }
+}

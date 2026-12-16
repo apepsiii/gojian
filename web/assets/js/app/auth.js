@@ -44,6 +44,13 @@ function getUser() {
 }
 
 /**
+ * Alias untuk getUser() agar kompatibel dengan pemanggilan lama/baru
+ */
+function getUserInfo() {
+    return getUser();
+}
+
+/**
  * Cek apakah user sudah login (token ada di sessionStorage)
  * @returns {boolean}
  */
@@ -91,6 +98,13 @@ function requireAdmin() {
  */
 function requireStaff() {
     checkAuth(['admin', 'teacher']);
+}
+
+/**
+ * Guard khusus: hanya siswa
+ */
+function requireStudent() {
+    checkAuth(['student']);
 }
 
 /**
@@ -152,19 +166,31 @@ function renderUserInfo() {
     const user = getUser();
     if (!user) return;
 
+    const displayName = user.display_name || user.name || user.username || 'User';
+
     // Nama di header
     const nameEl = document.getElementById('user-name');
-    if (nameEl) nameEl.textContent = user.name;
+    if (nameEl) nameEl.textContent = displayName;
+
+    // Avatar inisial
+    const avatarEl = document.getElementById('user-avatar');
+    if (avatarEl) {
+        const parts = displayName.trim().split(/\s+/);
+        avatarEl.textContent = parts.length >= 2
+            ? (parts[0][0] + parts[1][0]).toUpperCase()
+            : displayName.slice(0, 2).toUpperCase();
+    }
 
     // Role badge
     const roleEl = document.getElementById('user-role');
     if (roleEl) {
-        roleEl.textContent = user.role === 'admin' ? 'Administrator' : 'Guru';
+        const roleLabels = { admin: 'Administrator', teacher: 'Guru', proctor: 'Pengawas', student: 'Siswa' };
+        roleEl.textContent = roleLabels[user.role] || user.role;
     }
 
     // Sembunyikan menu Users jika bukan admin
     if (user.role !== 'admin') {
-        document.querySelectorAll('[data-role-admin]').forEach(el => {
+        document.querySelectorAll('[data-role-admin], [data-role="admin"]').forEach(el => {
             el.style.display = 'none';
         });
     }

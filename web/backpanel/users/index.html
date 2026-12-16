@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CandyCBT — Pengguna</title>
+    <link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/datatables/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/toastr/css/toastr.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="h-full">
+
+<div id="main-wrapper" class="show">
+
+    <div id="bp-shell"></div>
+
+    <div class="content-body">
+        <div class="container-fluid">
+
+            <div class="row page-titles mx-0 mb-4">
+                <div class="col-sm-6 p-md-0">
+                    <div class="welcome-text">
+                        <h4>Pengguna</h4>
+                        <span>Kelola akun admin, guru, dan pengawas</span>
+                    </div>
+                </div>
+                <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/backpanel/dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Pengguna</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header flex items-center justify-between">
+                            <h4 class="card-title mb-0">Daftar Pengguna</h4>
+                            <a href="/backpanel/users/create.html" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus mr-1"></i> Tambah Pengguna
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table id="tbl-main" class="table table-bordered table-hover w-full">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:50px">#</th>
+                                            <th>Nama Tampilan</th>
+                                            <th>Username</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Dibuat</th>
+                                            <th style="width:120px">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbl-body">
+                                        <tr><td colspan="7" class="text-center py-4 text-gray-400">Memuat data...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="../../assets/vendor/global/global.min.js"></script>
+<script src="../../assets/vendor/datatables/js/jquery.dataTables.min.js"></script>
+<script src="../../assets/vendor/sweetalert2/dist/sweetalert2.min.js"></script>
+<script src="../../assets/vendor/toastr/js/toastr.min.js"></script>
+<script src="../../assets/js/app/layout.js"></script>
+<script>renderBackpanelShell('Pengguna');</script>
+<script src="../../assets/js/deznav-init.js"></script>
+<script src="../../assets/js/custom.js"></script>
+<script src="../../assets/js/app/api.js"></script>
+<script src="../../assets/js/app/auth.js"></script>
+<script src="../../assets/js/app/utils.js"></script>
+
+<script>
+requireStaff();
+renderUserInfo();
+
+const currentUser = getUserInfo();
+if (currentUser && currentUser.role !== 'admin') {
+    toastr.error('Halaman ini hanya untuk Admin');
+    setTimeout(() => { window.location.href = '/backpanel/dashboard.html'; }, 800);
+}
+
+const ENDPOINT = '/admin/users';
+let dtTable = null;
+
+document.addEventListener('DOMContentLoaded', loadItems);
+
+async function loadItems() {
+    try {
+        const json = await apiGet(ENDPOINT);
+        renderTable(Array.isArray(json) ? json : (json.data || []));
+    } catch (e) {
+        toastr.error('Gagal memuat data pengguna');
+        renderTable([]);
+    }
+}
+
+function roleBadge(role) {
+    const map = {
+        admin: 'badge-danger',
+        teacher: 'badge-primary',
+        proctor: 'badge-warning',
+        student: 'badge-info'
+    };
+    const cls = map[role] || 'badge-secondary';
+    return `<span class="badge ${cls}">${escHtml(role)}</span>`;
+}
+
+function renderTable(items) {
+    if (dtTable) { dtTable.destroy(); dtTable = null; }
+    const tbody = document.getElementById('tbl-body');
+    if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-gray-400">Belum ada data</td></tr>';
+        return;
+    }
+    tbody.innerHTML = items.map((item, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${escHtml(item.display_name)}</td>
+            <td><code>${escHtml(item.username)}</code></td>
+            <td>${roleBadge(item.role)}</td>
+            <td>${item.is_active ? '<span class="badge badge-success">Aktif</span>' : '<span class="badge badge-secondary">Nonaktif</span>'}</td>
+            <td>${formatDate(item.created_at)}</td>
+            <td>
+                <a href="/backpanel/users/edit.html?id=${item.id}" class="btn btn-xs btn-warning mr-1" title="Edit"><i class="fas fa-edit"></i></a>
+                <button class="btn btn-xs btn-danger" onclick="deleteItem(${item.id}, '${escHtml(item.username)}')" title="Hapus"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>
+    `).join('');
+    dtTable = $('#tbl-main').DataTable({
+        language: dtLang(),
+        pageLength: 10,
+        columnDefs: [{ orderable: false, targets: [6] }]
+    });
+}
+
+async function deleteItem(id, label) {
+    const ok = await confirmDelete(`Hapus pengguna "${label}"?`);
+    if (!ok) return;
+    try {
+        await apiDelete(`${ENDPOINT}/${id}`);
+        toastr.success('Pengguna berhasil dihapus');
+        loadItems();
+    } catch (e) {
+        toastr.error(e.message || 'Gagal menghapus pengguna');
+    }
+}
+</script>
+</body>
+</html>

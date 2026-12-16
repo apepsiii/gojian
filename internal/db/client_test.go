@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"testing"
 )
@@ -9,7 +10,7 @@ func TestWithTransactionCallsCallbackWhenDatabaseDisabled(t *testing.T) {
 	client := &Client{}
 	called := false
 
-	err := client.WithTransaction(t.Context(), func(tx *sql.Tx) error {
+	err := client.WithTransaction(context.Background(), func(tx *sql.Tx) error {
 		called = true
 		if tx != nil {
 			t.Fatal("expected nil transaction when database is disabled")

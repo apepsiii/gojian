@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CandyCBT — Hasil Ujian</title>
+    <link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/datatables/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/toastr/css/toastr.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="h-full">
+
+<div id="main-wrapper" class="show">
+
+    <div id="bp-shell"></div>
+
+    <div class="content-body">
+        <div class="container-fluid">
+
+            <div class="row page-titles mx-0 mb-4">
+                <div class="col-sm-6 p-md-0">
+                    <div class="welcome-text">
+                        <h4>Hasil Ujian</h4>
+                        <span>Rekap nilai peserta dan penilaian esai</span>
+                    </div>
+                </div>
+                <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/backpanel/dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Hasil Ujian</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header flex flex-wrap items-center justify-between gap-3">
+                            <h4 class="card-title mb-0">Rekap Nilai</h4>
+                            <div class="w-full md:w-72">
+                                <select id="exam-select" class="form-control" onchange="loadResults()">
+                                    <option value="">-- Pilih Ujian --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table id="tbl-main" class="table table-bordered table-hover w-full">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:50px">#</th>
+                                            <th>ID Siswa</th>
+                                            <th>Skor Objektif</th>
+                                            <th>Skor Esai</th>
+                                            <th>Skor Akhir</th>
+                                            <th>Status Publikasi</th>
+                                            <th style="width:160px">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbl-body">
+                                        <tr><td colspan="7" class="text-center py-4 text-gray-400">Pilih ujian terlebih dahulu</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="../../assets/vendor/global/global.min.js"></script>
+<script src="../../assets/vendor/datatables/js/jquery.dataTables.min.js"></script>
+<script src="../../assets/vendor/toastr/js/toastr.min.js"></script>
+<script src="../../assets/js/app/layout.js"></script>
+<script>renderBackpanelShell('Hasil Ujian');</script>
+<script src="../../assets/js/deznav-init.js"></script>
+<script src="../../assets/js/custom.js"></script>
+<script src="../../assets/js/app/api.js"></script>
+<script src="../../assets/js/app/auth.js"></script>
+<script src="../../assets/js/app/utils.js"></script>
+
+<script>
+requireStaff();
+renderUserInfo();
+
+let dtTable = null;
+let studentMap = {};
+
+document.addEventListener('DOMContentLoaded', initPage);
+
+async function initPage() {
+    try {
+        const [examsRes, studentsRes] = await Promise.all([
+            apiGet('/admin/exams'),
+            apiGet('/admin/students').catch(() => [])
+        ]);
+        const students = Array.isArray(studentsRes) ? studentsRes : (studentsRes.data || []);
+        studentMap = Object.fromEntries(students.map(s => [s.id, `${s.full_name} (${s.student_number})`]));
+
+        const exams = Array.isArray(examsRes) ? examsRes : (examsRes.data || []);
+        const sel = document.getElementById('exam-select');
+        sel.innerHTML = '<option value="">-- Pilih Ujian --</option>' +
+            exams.map(e => `<option value="${e.id}">${escHtml(e.title)}</option>`).join('');
+
+        const qExam = new URLSearchParams(window.location.search).get('exam_id');
+        if (qExam) {
+            sel.value = qExam;
+            loadResults();
+        }
+    } catch (e) {
+        toastr.error('Gagal memuat daftar ujian');
+    }
+}
+
+async function loadResults() {
+    const examId = document.getElementById('exam-select').value;
+    if (!examId) return;
+    try {
+        const res = await apiGet(`/admin/exams/${examId}/results`);
+        const items = Array.isArray(res) ? res : (res.data || []);
+        renderTable(examId, items);
+    } catch (e) {
+        toastr.error('Gagal memuat hasil ujian');
+        renderTable(examId, []);
+    }
+}
+
+function renderTable(examId, items) {
+    if (dtTable) { dtTable.destroy(); dtTable = null; }
+    const tbody = document.getElementById('tbl-body');
+    if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-gray-400">Belum ada hasil ujian</td></tr>';
+        return;
+    }
+    tbody.innerHTML = items.map((r, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${escHtml(studentMap[r.student_id] || `Siswa #${r.student_id}`)}</td>
+            <td>${r.objective_score ?? 0}</td>
+            <td>${r.essay_score ?? 0}</td>
+            <td class="font-bold">${r.final_score ?? 0}</td>
+            <td>${r.published ? '<span class="badge badge-success">Dipublikasikan</span>' : '<span class="badge badge-secondary">Draft</span>'}</td>
+            <td>
+                <a href="/backpanel/results/detail.html?exam_id=${examId}&student_id=${r.student_id}" class="btn btn-xs btn-info mr-1" title="Detail"><i class="fas fa-eye"></i></a>
+                <a href="/backpanel/results/grading.html?exam_id=${examId}&student_id=${r.student_id}" class="btn btn-xs btn-warning" title="Nilai Esai"><i class="fas fa-pen"></i> Esai</a>
+            </td>
+        </tr>
+    `).join('');
+    dtTable = $('#tbl-main').DataTable({
+        language: dtLang(),
+        pageLength: 10,
+        columnDefs: [{ orderable: false, targets: [6] }]
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CandyCBT — Tambah Soal</title>
+    <link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/toastr/css/toastr.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body class="h-full">
+
+<div id="main-wrapper" class="show">
+
+    <div id="bp-shell"></div>
+
+    <div class="content-body">
+        <div class="container-fluid">
+
+            <div class="row page-titles mx-0 mb-4">
+                <div class="col-sm-6 p-md-0">
+                    <div class="welcome-text">
+                        <h4>Tambah Soal</h4>
+                        <span>Tambahkan butir soal ke bank soal</span>
+                    </div>
+                </div>
+                <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/backpanel/dashboard.html">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/backpanel/exam-banks/index.html">Bank Soal</a></li>
+                        <li class="breadcrumb-item active">Tambah Soal</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-9">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title mb-0">Form Soal</h4>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-question" class="space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1">Tipe Soal <span class="text-red-500">*</span></label>
+                                        <select id="question_type" class="form-control" onchange="toggleType()">
+                                            <option value="multiple_choice">Pilihan Ganda</option>
+                                            <option value="true_false">Benar / Salah</option>
+                                            <option value="essay">Esai</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1">Bobot Nilai</label>
+                                        <input type="number" id="weight" class="form-control" value="1" min="0.5" step="0.5">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1">Acak Opsi</label>
+                                        <select id="randomize_options" class="form-control">
+                                            <option value="true">Ya</option>
+                                            <option value="false">Tidak</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Teks Soal <span class="text-red-500">*</span></label>
+                                    <textarea id="prompt" rows="4" class="form-control" placeholder="Tulis pertanyaan di sini..." required></textarea>
+                                </div>
+
+                                <div id="section-options" class="space-y-3 p-4 rounded border border-gray-200 dark:border-gray-700">
+                                    <h6 class="font-semibold text-sm">Opsi Jawaban</h6>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div><label class="text-xs font-medium">Opsi A</label><input type="text" id="option_a" class="form-control"></div>
+                                        <div><label class="text-xs font-medium">Opsi B</label><input type="text" id="option_b" class="form-control"></div>
+                                        <div><label class="text-xs font-medium">Opsi C</label><input type="text" id="option_c" class="form-control"></div>
+                                        <div><label class="text-xs font-medium">Opsi D</label><input type="text" id="option_d" class="form-control"></div>
+                                        <div><label class="text-xs font-medium">Opsi E</label><input type="text" id="option_e" class="form-control"></div>
+                                        <div>
+                                            <label class="text-xs font-medium">Jawaban Benar</label>
+                                            <select id="correct_answer" class="form-control">
+                                                <option value="A">A</option>
+                                                <option value="B">B</option>
+                                                <option value="C">C</option>
+                                                <option value="D">D</option>
+                                                <option value="E">E</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Pembahasan / Kunci Esai (Opsional)</label>
+                                    <textarea id="explanation" rows="2" class="form-control" placeholder="Catatan pembahasan atau kunci jawaban esai"></textarea>
+                                </div>
+
+                                <div class="flex justify-end gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                    <a id="btn-cancel" href="/backpanel/exam-banks/index.html" class="btn btn-outline-secondary btn-sm">Batal</a>
+                                    <button type="submit" id="btn-save" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-save mr-1"></i> Simpan Soal
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="../../assets/vendor/global/global.min.js"></script>
+<script src="../../assets/vendor/toastr/js/toastr.min.js"></script>
+<script src="../../assets/js/app/layout.js"></script>
+<script>renderBackpanelShell('Tambah Soal');</script>
+<script src="../../assets/js/deznav-init.js"></script>
+<script src="../../assets/js/custom.js"></script>
+<script src="../../assets/js/app/api.js"></script>
+<script src="../../assets/js/app/auth.js"></script>
+<script src="../../assets/js/app/utils.js"></script>
+
+<script>
+requireStaff();
+renderUserInfo();
+
+const bankId = new URLSearchParams(window.location.search).get('bank_id');
+if (!bankId) window.location.href = '/backpanel/exam-banks/index.html';
+document.getElementById('btn-cancel').href = `/backpanel/exam-banks/detail.html?id=${bankId}`;
+
+function toggleType() {
+    const t = document.getElementById('question_type').value;
+    document.getElementById('section-options').classList.toggle('hidden', t === 'essay');
+}
+
+document.getElementById('form-question').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const type = document.getElementById('question_type').value;
+    const prompt = document.getElementById('prompt').value.trim();
+    if (!prompt) {
+        toastr.warning('Teks soal wajib diisi');
+        return;
+    }
+
+    const payload = {
+        question_type: type,
+        prompt,
+        option_a: type === 'essay' ? '' : document.getElementById('option_a').value.trim(),
+        option_b: type === 'essay' ? '' : document.getElementById('option_b').value.trim(),
+        option_c: type === 'essay' ? '' : document.getElementById('option_c').value.trim(),
+        option_d: type === 'essay' ? '' : document.getElementById('option_d').value.trim(),
+        option_e: type === 'essay' ? '' : document.getElementById('option_e').value.trim(),
+        correct_answer: type === 'essay' ? '' : document.getElementById('correct_answer').value,
+        weight: Number(document.getElementById('weight').value) || 1,
+        randomize_options: document.getElementById('randomize_options').value === 'true',
+        explanation: document.getElementById('explanation').value.trim()
+    };
+
+    setBtnLoading('btn-save', true);
+    try {
+        await apiPost(`/admin/exam-banks/${bankId}/questions`, payload);
+        toastr.success('Soal berhasil ditambahkan');
+        setTimeout(() => { window.location.href = `/backpanel/exam-banks/detail.html?id=${bankId}`; }, 600);
+    } catch (err) {
+        toastr.error(err.message || 'Gagal menambahkan soal');
+        setBtnLoading('btn-save', false);
+    }
+});
+</script>
+</body>
+</html>

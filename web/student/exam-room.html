@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CandyCBT — Ruang Ujian</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/vendor/toastr/css/toastr.min.css">
+    <link rel="stylesheet" href="../assets/vendor/sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="h-full bg-gray-50 dark:bg-[#16171d]">
+
+<div class="min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="bg-white dark:bg-[#1e2139] border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+        <div>
+            <h5 id="exam-title" class="font-bold text-base mb-0">Memuat Ujian...</h5>
+            <small id="student-label" class="text-gray-500">—</small>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 font-mono font-bold text-base" id="timer-box">00:00:00</div>
+            <button onclick="confirmSubmit()" id="btn-submit-top" class="btn btn-success btn-sm">
+                <i class="fas fa-paper-plane mr-1"></i> Selesai &amp; Kumpulkan
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-6 max-w-6xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Question Area -->
+            <div class="lg:col-span-8">
+                <div class="card">
+                    <div class="card-header flex items-center justify-between">
+                        <span class="font-semibold" id="q-number">Soal #1</span>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm mb-0">
+                            <input type="checkbox" id="chk-doubtful" onchange="toggleDoubtful()">
+                            <span class="text-warning font-medium">Ragu-ragu</span>
+                        </label>
+                    </div>
+                    <div class="card-body space-y-5">
+                        <div id="q-prompt" class="text-base leading-relaxed whitespace-pre-wrap">Memuat soal...</div>
+                        <div id="q-options" class="space-y-2.5"></div>
+                        <div id="q-essay-wrap" class="hidden">
+                            <textarea id="q-essay" rows="5" class="form-control" placeholder="Tulis jawaban esai Anda di sini..."></textarea>
+                            <button onclick="saveEssay()" class="btn btn-primary btn-xs mt-2">Simpan Jawaban Esai</button>
+                        </div>
+                    </div>
+                    <div class="card-footer flex items-center justify-between">
+                        <button onclick="prevQuestion()" id="btn-prev" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-arrow-left mr-1"></i> Sebelumnya
+                        </button>
+                        <span id="save-indicator" class="text-xs text-gray-400"></span>
+                        <button onclick="nextQuestion()" id="btn-next" class="btn btn-primary btn-sm">
+                            Berikutnya <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Grid -->
+            <div class="lg:col-span-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">Navigasi Soal</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="nav-grid" class="grid grid-cols-5 gap-2"></div>
+                        <div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700 text-xs space-y-1 text-gray-500">
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-success inline-block"></span> Sudah dijawab</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-warning inline-block"></span> Ragu-ragu</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-gray-300 inline-block"></span> Belum dijawab</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="../assets/vendor/global/global.min.js"></script>
+<script src="../assets/vendor/sweetalert2/dist/sweetalert2.min.js"></script>
+<script src="../assets/vendor/toastr/js/toastr.min.js"></script>
+<script src="../assets/js/app/api.js"></script>
+<script src="../assets/js/app/auth.js"></script>
+<script src="../assets/js/app/utils.js"></script>
+
+<script>
+requireStudent();
+const u = getUserInfo();
+if (u) document.getElementById('student-label').textContent = u.display_name || u.username || '';
+
+const examId = new URLSearchParams(window.location.search).get('exam_id');
+if (!examId) window.location.href = '/student/dashboard.html';
+
+let questions = [];
+let answers = {}; // question_id -> { answer_option, answer_text, is_doubtful }
+let currentIndex = 0;
+let timerInterval = null;
+let endEpochMs = 0;
+
+document.addEventListener('DOMContentLoaded', initExam);
+
+async function initExam() {
+    try {
+        await apiPost(`/me/exams/${examId}/start`, {});
+        const recRes = await apiGet(`/me/exams/${examId}/recovery`);
+        const rec = recRes.data || recRes;
+
+        document.getElementById('exam-title').textContent = (rec.exam && rec.exam.title) || 'Ujian';
+        questions = rec.questions || [];
+        (rec.answers || []).forEach(a => {
+            answers[a.question_id] = {
+                answer_option: a.answer_option || '',
+                answer_text: a.answer_text || '',
+                is_doubtful: !!a.is_doubtful
+            };
+        });
+
+        if (rec.attempt && rec.attempt.status === 'submitted') {
+            window.location.href = `/student/result.html?exam_id=${examId}`;
+            return;
+        }
+
+        const startedMs = new Date(rec.attempt.started_at).getTime();
+        const durMs = ((rec.exam && rec.exam.duration_minutes) || 60) * 60 * 1000;
+        endEpochMs = startedMs + durMs;
+        startTimer();
+
+        renderNav();
+        if (questions.length) showQuestion(0);
+    } catch (e) {
+        toastr.error(e.message || 'Gagal memuat ruang ujian');
+    }
+}
+
+function startTimer() {
+    const tick = () => {
+        const leftSec = Math.max(0, Math.floor((endEpochMs - Date.now()) / 1000));
+        const h = String(Math.floor(leftSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((leftSec % 3600) / 60)).padStart(2, '0');
+        const s = String(leftSec % 60).padStart(2, '0');
+        const box = document.getElementById('timer-box');
+        box.textContent = `${h}:${m}:${s}`;
+        if (leftSec <= 300) box.classList.add('text-danger');
+        if (leftSec <= 0) {
+            clearInterval(timerInterval);
+            doSubmit(true);
+        }
+    };
+    tick();
+    timerInterval = setInterval(tick, 1000);
+}
+
+function renderNav() {
+    const grid = document.getElementById('nav-grid');
+    grid.innerHTML = questions.map((q, idx) => {
+        const ans = answers[q.question_id] || {};
+        const hasAns = !!(ans.answer_option || ans.answer_text);
+        let cls = 'bg-gray-200 text-gray-700';
+        if (ans.is_doubtful) cls = 'bg-warning text-white';
+        else if (hasAns) cls = 'bg-success text-white';
+        const ring = idx === currentIndex ? 'ring-2 ring-primary' : '';
+        return `<button onclick="showQuestion(${idx})" class="py-2 rounded text-xs font-bold ${cls} ${ring}">${idx + 1}</button>`;
+    }).join('');
+}
+
+function showQuestion(idx) {
+    currentIndex = idx;
+    const q = questions[idx];
+    if (!q) return;
+
+    const ans = answers[q.question_id] || {};
+    document.getElementById('q-number').textContent = `Soal #${idx + 1} dari ${questions.length}`;
+    document.getElementById('q-prompt').textContent = q.prompt || '';
+    document.getElementById('chk-doubtful').checked = !!ans.is_doubtful;
+
+    const optWrap = document.getElementById('q-options');
+    const essayWrap = document.getElementById('q-essay-wrap');
+
+    if (q.question_type === 'essay') {
+        optWrap.innerHTML = '';
+        essayWrap.classList.remove('hidden');
+        document.getElementById('q-essay').value = ans.answer_text || '';
+    } else {
+        essayWrap.classList.add('hidden');
+        const opts = [
+            ['A', q.option_a],
+            ['B', q.option_b],
+            ['C', q.option_c],
+            ['D', q.option_d],
+            ['E', q.option_e]
+        ].filter(([, text]) => text && text.trim() !== '');
+
+        optWrap.innerHTML = opts.map(([key, text]) => {
+            const checked = ans.answer_option === key ? 'checked' : '';
+            return `
+                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                    <input type="radio" name="opt" value="${key}" ${checked} onchange="saveOption('${key}')" class="mt-1">
+                    <span><strong>${key}.</strong> ${escHtml(text)}</span>
+                </label>
+            `;
+        }).join('');
+    }
+
+    document.getElementById('btn-prev').disabled = idx === 0;
+    document.getElementById('btn-next').disabled = idx === questions.length - 1;
+    renderNav();
+}
+
+function prevQuestion() { if (currentIndex > 0) showQuestion(currentIndex - 1); }
+function nextQuestion() { if (currentIndex < questions.length - 1) showQuestion(currentIndex + 1); }
+
+async function saveOption(opt) {
+    const q = questions[currentIndex];
+    answers[q.question_id] = { ...(answers[q.question_id] || {}), answer_option: opt };
+    renderNav();
+    try {
+        document.getElementById('save-indicator').textContent = 'Menyimpan...';
+        await apiPut(`/me/exams/${examId}/questions/${q.question_id}/answer`, { answer_option: opt, answer_text: '' });
+        document.getElementById('save-indicator').textContent = 'Tersimpan';
+    } catch (e) {
+        document.getElementById('save-indicator').textContent = 'Gagal menyimpan';
+        toastr.error('Gagal menyimpan jawaban');
+    }
+}
+
+async function saveEssay() {
+    const q = questions[currentIndex];
+    const text = document.getElementById('q-essay').value;
+    answers[q.question_id] = { ...(answers[q.question_id] || {}), answer_text: text };
+    renderNav();
+    try {
+        await apiPut(`/me/exams/${examId}/questions/${q.question_id}/answer`, { answer_option: '', answer_text: text });
+        toastr.success('Jawaban esai tersimpan');
+    } catch (e) { toastr.error('Gagal menyimpan jawaban esai'); }
+}
+
+async function toggleDoubtful() {
+    const q = questions[currentIndex];
+    const isDoubtful = document.getElementById('chk-doubtful').checked;
+    answers[q.question_id] = { ...(answers[q.question_id] || {}), is_doubtful: isDoubtful };
+    renderNav();
+    try {
+        await apiPut(`/me/exams/${examId}/questions/${q.question_id}/doubtful`, { is_doubtful: isDoubtful });
+    } catch (e) { toastr.error('Gagal memperbarui status ragu-ragu'); }
+}
+
+async function confirmSubmit() {
+    const answered = questions.filter(q => {
+        const a = answers[q.question_id];
+        return a && (a.answer_option || a.answer_text);
+    }).length;
+    const res = await Swal.fire({
+        title: 'Kumpulkan Ujian?',
+        text: `Anda telah menjawab ${answered} dari ${questions.length} soal.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Kumpulkan',
+        cancelButtonText: 'Batal'
+    });
+    if (res.isConfirmed) doSubmit(false);
+}
+
+async function doSubmit(auto) {
+    try {
+        await apiPost(`/me/exams/${examId}/submit`, {});
+        if (auto) toastr.info('Waktu habis, ujian dikumpulkan otomatis');
+        else toastr.success('Ujian berhasil dikumpulkan');
+        window.location.href = `/student/result.html?exam_id=${examId}`;
+    } catch (e) {
+        toastr.error(e.message || 'Gagal mengumpulkan ujian');
+    }
+}
+</script>
+</body>
+</html>
